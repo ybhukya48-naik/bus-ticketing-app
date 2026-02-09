@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 import 'package:bus_ticketing_app/models/bus.dart';
 import 'package:bus_ticketing_app/passenger_details_screen.dart';
+import 'package:bus_ticketing_app/services/booking_creation_service.dart';
+import 'package:bus_ticketing_app/services/auth_service.dart';
+import 'package:bus_ticketing_app/l10n/app_localizations.dart';
 
 class SeatSelectionScreen extends StatefulWidget {
   final Bus bus;
@@ -14,297 +18,423 @@ class SeatSelectionScreen extends StatefulWidget {
 
 class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
   final List<int> _selectedSeats = [];
-  final List<int> _bookedSeats = [3, 7, 12, 18, 24]; // Dummy booked seats for demo
+  List<int> _bookedSeats = []; 
+  
+  final BookingCreationService _bookingService = BookingCreationService();
+  final AuthService _authService = AuthService();
+  
+  Timer? _countdownTimer;
+  Timer? _seatSyncTimer;
+  int _remainingSeconds = 600; 
+
+  @override
+  void initState() {
+    super.initState();
+    _startTimer();
+    _startSeatSync();
+    _fetchInitialSeats();
+  }
+
+  Future<void> _fetchInitialSeats() async {
+    String travelDate = widget.date;
+    if (travelDate.length > 10) {
+      travelDate = travelDate.substring(0, 10);
+    }
+    final lockedSeats = await _bookingService.getLockedSeats(widget.bus.id, travelDate);
+    if (mounted) {
+      setState(() {
+        _bookedSeats = lockedSeats;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _unlockAllSelectedSeats();
+    _countdownTimer?.cancel();
+    _seatSyncTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _unlockAllSelectedSeats() async {
+    if (_selectedSeats.isNotEmpty) {
+      final token = await _authService.getToken();
+      if (token != null) {
+        await _bookingService.unlockSeats(widget.bus.id, _selectedSeats, token);
+      }
+    }
+  }
+
+  void _startSeatSync() {
+    _seatSyncTimer = Timer.periodic(const Duration(seconds: 15), (timer) async {
+      if (mounted) {
+        String travelDate = widget.date;
+        if (travelDate.length > 10) {
+          travelDate = travelDate.substring(0, 10);
+        }
+        final lockedSeats = await _bookingService.getLockedSeats(widget.bus.id, travelDate);
+        if (mounted) {
+          setState(() {
+            _bookedSeats = lockedSeats;
+          });
+        }
+      }
+    });
+  }
+
+  void _startTimer() {
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_remainingSeconds > 0) {
+        setState(() => _remainingSeconds--);
+      } else {
+        _countdownTimer?.cancel();
+        _showTimeoutDialog();
+      }
+    });
+  }
+
+  void _showTimeoutDialog() {
+    _unlockAllSelectedSeats();
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(AppLocalizations.of(context)!.sessionExpired, style: const TextStyle(fontWeight: FontWeight.bold)),
+        content: Text(AppLocalizations.of(context)!.sessionExpiredMessage),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.popUntil(context, (route) => route.isFirst),
+            child: Text(AppLocalizations.of(context)!.restart),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTime(int seconds) {
+    int minutes = seconds ~/ 60;
+    int remainingSeconds = seconds % 60;
+    return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
+  }
+
+  double _calculateTotal() {
+    double basePrice = double.tryParse(widget.bus.price) ?? 0.0;
+    double total = 0;
+    for (int seat in _selectedSeats) {
+      // Premium for sleeper seats (even numbers in this mock)
+      total += (seat % 2 == 0) ? basePrice * 1.2 : basePrice;
+    }
+    
+    // Group Discount: 10% off for 3 or more seats
+    if (_selectedSeats.length >= 3) {
+      total = total * 0.9;
+    }
+    
+    return total;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FB),
+      backgroundColor: colorScheme.surface,
       appBar: AppBar(
-        title: const Text(
-          'SELECT SEATS',
-          style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1),
-        ),
-        centerTitle: true,
-        backgroundColor: const Color(0xFF1A237E),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      body: Column(
-        children: [
-          // Bus Info Header
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1A237E),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(widget.bus.busNumber, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              AppLocalizations.of(context)!.journeySummary(widget.bus.route, widget.date),
+              style: const TextStyle(fontSize: 12),
             ),
-            child: Column(
+          ],
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.location_on_outlined, color: Colors.blue),
+            onPressed: () {
+              // Open tracking screen
+              Navigator.pushNamed(context, '/tracker', arguments: widget.bus.busNumber);
+            },
+            tooltip: AppLocalizations.of(context)!.trackBus,
+          ),
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            decoration: BoxDecoration(
+              color: Colors.red.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Icon(Icons.directions_bus, color: Colors.white70, size: 20),
-                    const SizedBox(width: 8),
-                    Text(
-                      widget.bus.busNumber,
-                      style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(width: 16),
-                    const Icon(Icons.calendar_today, color: Colors.white70, size: 18),
-                    const SizedBox(width: 8),
-                    Text(
-                      widget.date,
-                      style: const TextStyle(color: Colors.white, fontSize: 16),
-                    ),
-                  ],
+                const Icon(Icons.timer_outlined, color: Colors.red, size: 16),
+                const SizedBox(width: 4),
+                Text(
+                  _formatTime(_remainingSeconds),
+                  style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12),
                 ),
-                const SizedBox(height: 20),
-                _buildLegend(),
               ],
             ),
           ),
-          
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _fetchInitialSeats,
+            tooltip: AppLocalizations.of(context)!.refreshSeats,
+          ),
+        ],
+      ),
+      body: Column(
+        children: [
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 40),
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 20,
-                      offset: const Offset(0, 10),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    // Driver Side
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: Colors.grey[100],
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Icon(Icons.settings, color: Colors.grey[400]),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    _buildSeatGrid(),
-                  ],
-                ),
+            child: Container(
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: Colors.grey.shade200, width: 1.5),
               ),
-            ),
-          ),
-          _buildBottomPanel(),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLegend() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        _legendItem(Colors.white, Colors.grey[300]!, 'Available'),
-        _legendItem(const Color(0xFFFFD700), const Color(0xFFFFD700), 'Selected'),
-        _legendItem(const Color(0xFFE0E0E0), const Color(0xFFBDBDBD), 'Booked'),
-      ],
-    );
-  }
-
-  Widget _legendItem(Color color, Color borderColor, String label) {
-    return Row(
-      children: [
-        Container(
-          width: 16,
-          height: 16,
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: borderColor),
-          ),
-        ),
-        const SizedBox(width: 6),
-        Text(
-          label,
-          style: const TextStyle(color: Colors.white, fontSize: 12),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSeatGrid() {
-    int totalSeats = widget.bus.capacity;
-    int rows = (totalSeats / 4).ceil();
-
-    return Column(
-      children: List.generate(rows, (rowIndex) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _buildSeat(rowIndex * 4 + 1),
-              const SizedBox(width: 10),
-              _buildSeat(rowIndex * 4 + 2),
-              const SizedBox(width: 40), // Aisle
-              _buildSeat(rowIndex * 4 + 3),
-              const SizedBox(width: 10),
-              _buildSeat(rowIndex * 4 + 4),
-            ],
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildSeat(int seatNumber) {
-    if (seatNumber > widget.bus.capacity) return const SizedBox(width: 45, height: 45);
-
-    bool isBooked = _bookedSeats.contains(seatNumber);
-    bool isSelected = _selectedSeats.contains(seatNumber);
-
-    return GestureDetector(
-      onTap: isBooked
-          ? null
-          : () {
-              setState(() {
-                if (isSelected) {
-                  _selectedSeats.remove(seatNumber);
-                } else {
-                  _selectedSeats.add(seatNumber);
-                }
-              });
-            },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 45,
-        height: 45,
-        decoration: BoxDecoration(
-          color: isBooked 
-              ? Colors.grey[200] 
-              : (isSelected ? const Color(0xFFFFD700) : Colors.white),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: isBooked 
-                ? Colors.grey[300]! 
-                : (isSelected ? const Color(0xFFFFD700) : const Color(0xFF1A237E).withOpacity(0.2)),
-            width: 1.5,
-          ),
-          boxShadow: isSelected ? [
-            BoxShadow(
-              color: const Color(0xFFFFD700).withOpacity(0.4),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            )
-          ] : null,
-        ),
-        child: Center(
-          child: Text(
-            '$seatNumber',
-            style: TextStyle(
-              color: isBooked 
-                  ? Colors.grey[400] 
-                  : (isSelected ? Colors.white : const Color(0xFF1A237E)),
-              fontWeight: FontWeight.bold,
-              fontSize: 14,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBottomPanel() {
-    double totalFare = _selectedSeats.length * widget.bus.price;
-
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(30),
-          topRight: Radius.circular(30),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 20,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: SafeArea(
-        child: Row(
-          children: [
-            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    '${_selectedSeats.length} Seats Selected',
-                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '₹ ${totalFare.toStringAsFixed(2)}',
+                    AppLocalizations.of(context)!.selectSeats,
                     style: const TextStyle(
-                      fontSize: 24,
-                      color: Color(0xFF1A237E),
-                      fontWeight: FontWeight.w900,
+                      color: Colors.grey,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const Divider(height: 24),
+                  Expanded(
+                    child: GridView.builder(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 5,
+                        mainAxisSpacing: 10,
+                        crossAxisSpacing: 10,
+                        childAspectRatio: 1,
+                      ),
+                      itemCount: widget.bus.capacity,
+                      itemBuilder: (context, index) {
+                        int seatNumber = index + 1;
+                        return _buildSeatItem(seatNumber, colorScheme);
+                      },
                     ),
                   ),
                 ],
               ),
             ),
-            SizedBox(
-              height: 56,
-              child: ElevatedButton(
-                onPressed: _selectedSeats.isEmpty
-                    ? null
-                    : () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => PassengerDetailsScreen(
-                              bus: widget.bus,
-                              selectedSeats: _selectedSeats,
-                              totalFare: totalFare,
-                              date: widget.date,
-                            ),
-                          ),
-                        );
-                      },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A237E),
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 40),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  elevation: 4,
-                  shadowColor: const Color(0xFF1A237E).withOpacity(0.4),
-                ),
-                child: const Text(
-                  'CONTINUE',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
+          ),
+          _buildBottomSummary(colorScheme),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSeatItem(int seatNumber, ColorScheme colorScheme) {
+    bool isBooked = _bookedSeats.contains(seatNumber);
+    bool isSelected = _selectedSeats.contains(seatNumber);
+
+    Color seatColor = Colors.grey.shade100;
+    Color borderColor = Colors.grey.shade300;
+    Color textColor = Colors.black54;
+
+    if (isBooked) {
+      seatColor = Colors.grey.shade300;
+      borderColor = Colors.grey.shade400;
+      textColor = Colors.grey.shade600;
+    } else if (isSelected) {
+      seatColor = colorScheme.primary.withValues(alpha: 0.1);
+      borderColor = colorScheme.primary;
+      textColor = colorScheme.primary;
+    }
+
+    return GestureDetector(
+      onTap: isBooked ? null : () async {
+        final token = await _authService.getToken();
+        if (token == null) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(AppLocalizations.of(context)!.pleaseLoginToBook)),
+            );
+          }
+          return;
+        }
+
+        if (isSelected) {
+          final success = await _bookingService.unlockSeats(widget.bus.id, [seatNumber], token);
+          if (success && mounted) {
+            setState(() {
+              _selectedSeats.remove(seatNumber);
+            });
+          }
+        } else {
+          if (_selectedSeats.length < 6) {
+            String travelDate = widget.date;
+            if (travelDate.length > 10) {
+              travelDate = travelDate.substring(0, 10);
+            }
+            final success = await _bookingService.lockSeats(widget.bus.id, [seatNumber], token, travelDate);
+            if (success && mounted) {
+              setState(() {
+                _selectedSeats.add(seatNumber);
+              });
+            } else if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(AppLocalizations.of(context)!.seatAlreadyLocked),
+                action: SnackBarAction(
+                  label: AppLocalizations.of(context)!.refresh,
+                  onPressed: _fetchInitialSeats,
                 ),
               ),
-            ),
-          ],
+            );
+          }
+          } else {
+            if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(AppLocalizations.of(context)!.maxSeatsReached)),
+            );
+          }
+          }
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: seatColor,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: borderColor, width: isSelected ? 2 : 1.5),
         ),
+        child: Center(
+          child: Text(
+            seatNumber.toString(),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isSelected || isBooked ? FontWeight.bold : FontWeight.w500,
+              color: textColor,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomSummary(ColorScheme colorScheme) {
+    if (_selectedSeats.isEmpty) return const SizedBox();
+
+    return Container(
+      padding: EdgeInsets.fromLTRB(24, 12, 24, MediaQuery.of(context).padding.bottom + 20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 20, offset: const Offset(0, -5))
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_selectedSeats.length >= 3)
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.green.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: Colors.green.withValues(alpha: 0.2)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.stars_rounded, color: Colors.green, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.groupDiscountApplied,
+                      style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else if (_selectedSeats.length == 2)
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.info_outline_rounded, color: colorScheme.primary, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      AppLocalizations.of(context)!.addMoreForDiscount,
+                      style: const TextStyle(color: Color(0xFF6200EE), fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.seatsLabel(_selectedSeats.join(", ")),
+                      style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '₹${_calculateTotal().toStringAsFixed(0)}',
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: colorScheme.primary),
+                    ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => PassengerDetailsScreen(
+                        bus: widget.bus,
+                        date: widget.date,
+                        selectedSeats: _selectedSeats,
+                        totalFare: _calculateTotal(),
+                      ),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  elevation: 8,
+                  shadowColor: colorScheme.primary.withValues(alpha: 0.4),
+                ),
+                child: Row(
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.continue_btn,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.arrow_forward_rounded, size: 18),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

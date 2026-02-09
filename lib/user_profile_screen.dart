@@ -3,6 +3,8 @@ import 'package:bus_ticketing_app/services/user_service.dart';
 import 'package:bus_ticketing_app/models/user.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:bus_ticketing_app/l10n/app_localizations.dart';
+
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
 
@@ -30,8 +32,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     if (!mounted) return;
 
     if (token == null) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User not logged in. Please log in to view profile.')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.userNotLoggedIn)),
       );
       return;
     }
@@ -47,7 +50,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to load user profile: $e')),
+        SnackBar(content: Text('${AppLocalizations.of(context)!.somethingWentWrong}: $e')),
       );
     }
   }
@@ -61,9 +64,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   void saveProfile() async {
+    final l10n = AppLocalizations.of(context)!;
     if (token == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('User not logged in. Cannot save profile.')),
+        SnackBar(content: Text(l10n.userNotLoggedIn)),
       );
       return;
     }
@@ -78,83 +82,154 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       await UserService().updateUserProfile(token!, updatedUser);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profile updated successfully!')),
+        SnackBar(content: Text(l10n.feedbackSuccess)),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update user profile: $e')),
+        SnackBar(content: Text('${l10n.somethingWentWrong}: $e')),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
+      backgroundColor: const Color(0xFFF8F9FE),
       appBar: AppBar(
-        title: Text('User Profile', style: Theme.of(context).textTheme.headlineMedium?.copyWith(color: Colors.white)),
+        title: Text(l10n.profile, style: const TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Manage your profile information',
-              style: Theme.of(context).textTheme.headlineSmall,
+            // Profile Header
+            Container(
+              padding: const EdgeInsets.all(24),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(32),
+                boxShadow: [
+                  BoxShadow(
+                    color: colorScheme.primary.withValues(alpha: 0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 50,
+                        backgroundColor: colorScheme.primary.withValues(alpha: 0.1),
+                        child: Icon(Icons.person_rounded, size: 50, color: colorScheme.primary),
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: colorScheme.primary,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: const Icon(Icons.edit, size: 14, color: Colors.white),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    nameController.text.isEmpty ? l10n.all : nameController.text,
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    emailController.text.isEmpty ? 'user@example.com' : emailController.text,
+                    style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 20),
-            TextField(
+            const SizedBox(height: 32),
+
+            // Form Fields
+            _buildModernField(
               controller: nameController,
-              decoration: InputDecoration(
-                labelText: 'Name',
-                labelStyle: Theme.of(context).textTheme.bodyLarge,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Colors.white,
-              ),
+              label: l10n.fullName,
+              icon: Icons.person_outline_rounded,
+              colorScheme: colorScheme,
             ),
-            const SizedBox(height: 15),
-            TextField(
+            const SizedBox(height: 16),
+            _buildModernField(
               controller: emailController,
-              decoration: InputDecoration(
-                labelText: 'Email',
-                labelStyle: Theme.of(context).textTheme.bodyLarge,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Colors.white,
-              ),
+              label: l10n.emailAddress,
+              icon: Icons.email_outlined,
+              colorScheme: colorScheme,
               keyboardType: TextInputType.emailAddress,
             ),
-            const SizedBox(height: 15),
-            TextField(
+            const SizedBox(height: 16),
+            _buildModernField(
               controller: phoneController,
-              decoration: InputDecoration(
-                labelText: 'Phone Number',
-                labelStyle: Theme.of(context).textTheme.bodyLarge,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: BorderSide.none,
-                ),
-                filled: true,
-                fillColor: Colors.white,
-              ),
+              label: l10n.mobileNumber,
+              icon: Icons.phone_android_rounded,
+              colorScheme: colorScheme,
               keyboardType: TextInputType.phone,
             ),
-            const SizedBox(height: 30),
-            Center(
+            const SizedBox(height: 32),
+
+            // Save Button
+            SizedBox(
+              width: double.infinity,
+              height: 56,
               child: ElevatedButton(
                 onPressed: saveProfile,
-                child: const Text('Save Profile'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: colorScheme.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: Text(l10n.submit.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModernField({
+    required TextEditingController controller,
+    required String label,
+    required IconData icon,
+    required ColorScheme colorScheme,
+    TextInputType? keyboardType,
+  }) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.grey.shade100),
+      ),
+      child: TextField(
+        controller: controller,
+        keyboardType: keyboardType,
+        decoration: InputDecoration(
+          labelText: label,
+          prefixIcon: Icon(icon, color: colorScheme.primary, size: 20),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         ),
       ),
     );

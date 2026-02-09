@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:bus_ticketing_app/models/bus.dart';
 import 'package:bus_ticketing_app/models/bus_stop.dart';
 import 'package:bus_ticketing_app/services/api_config.dart';
+import 'package:bus_ticketing_app/l10n/app_localizations.dart';
 
 class MapScreen extends StatefulWidget {
   final Bus? bus;
@@ -16,9 +18,7 @@ class MapScreen extends StatefulWidget {
 }
 
 class _MapScreenState extends State<MapScreen> {
-  late GoogleMapController mapController;
-  Set<Marker> _markers = {};
-  Set<Polyline> _polylines = {};
+  final MapController _mapController = MapController();
   List<BusStop> _stops = [];
   bool _isLoading = false;
 
@@ -53,11 +53,10 @@ class _MapScreenState extends State<MapScreen> {
 
         setState(() {
           _stops = stops;
-          _createMapData();
         });
       }
     } catch (e) {
-      print('Error fetching stops: $e');
+      debugPrint('Error fetching stops: $e');
     } finally {
       setState(() {
         _isLoading = false;
@@ -65,10 +64,10 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  void _createMapData() {
-    if (_stops.isEmpty) return;
-
-    Set<Marker> markers = {};
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    List<Marker> markers = [];
     List<LatLng> polylinePoints = [];
 
     for (int i = 0; i < _stops.length; i++) {
@@ -78,66 +77,54 @@ class _MapScreenState extends State<MapScreen> {
 
       markers.add(
         Marker(
-          markerId: MarkerId(stop.id.toString()),
-          position: position,
-          infoWindow: InfoWindow(
-            title: stop.stopName,
-            snippet: 'Stop ${i + 1}',
-          ),
-          icon: BitmapDescriptor.defaultMarkerWithHue(
-            i == 0 ? BitmapDescriptor.hueGreen : 
-            (i == _stops.length - 1 ? BitmapDescriptor.hueRed : BitmapDescriptor.hueBlue)
+          point: position,
+          width: 40,
+          height: 40,
+          child: Icon(
+            Icons.location_on,
+            color: i == 0 ? Colors.green : (i == _stops.length - 1 ? Colors.red : Colors.blue),
+            size: 30,
           ),
         ),
       );
     }
 
-    Set<Polyline> polylines = {
-      Polyline(
-        polylineId: const PolylineId('route'),
-        points: polylinePoints,
-        color: Colors.blue,
-        width: 5,
-      ),
-    };
-
-    setState(() {
-      _markers = markers;
-      _polylines = polylines;
-    });
-
-    // Move camera to start
-    if (polylinePoints.isNotEmpty) {
-      mapController.animateCamera(CameraUpdate.newLatLngZoom(polylinePoints.first, 13.0));
-    }
-  }
-
-  void _onMapCreated(GoogleMapController controller) {
-    mapController = controller;
-    if (_stops.isNotEmpty) {
-      mapController.animateCamera(CameraUpdate.newLatLngZoom(LatLng(_stops.first.latitude, _stops.first.longitude), 13.0));
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.bus != null ? 'Route for ${widget.bus!.busNumber}' : 'Bus Route Map'),
+        title: Text(l10n.busRouteMap),
       ),
       body: Stack(
         children: [
-          GoogleMap(
-            onMapCreated: _onMapCreated,
-            initialCameraPosition: CameraPosition(
-              target: _center,
-              zoom: 11.0,
+          FlutterMap(
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _stops.isNotEmpty 
+                  ? LatLng(_stops[0].latitude, _stops[0].longitude) 
+                  : _center,
+              initialZoom: 12,
             ),
-            markers: _markers,
-            polylines: _polylines,
+            children: [
+              TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'com.example.app',
+              ),
+              if (polylinePoints.isNotEmpty)
+                PolylineLayer(
+                  polylines: [
+                    Polyline(
+                      points: polylinePoints,
+                      color: Colors.blue,
+                      strokeWidth: 4,
+                    ),
+                  ],
+                ),
+              MarkerLayer(markers: markers),
+            ],
           ),
           if (_isLoading)
             const Center(child: CircularProgressIndicator()),
+          if (_stops.isEmpty && !_isLoading)
+            Center(child: Text(l10n.noStopsFound)),
         ],
       ),
     );

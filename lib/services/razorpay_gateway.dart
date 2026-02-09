@@ -81,6 +81,7 @@ class RazorpayGateway implements PaymentGateway {
   @override
   Future<void> startPayment(double amount, String bookingId) async {
     try {
+      debugPrint('Creating Razorpay order for ₹$amount (booking: $bookingId)');
       // 1. Create order on backend
       final orderUrl = Uri.parse('${ApiConfig.baseUrl}/razorpay/create-order');
       final response = await http.post(
@@ -90,15 +91,21 @@ class RazorpayGateway implements PaymentGateway {
           'amount': (amount * 100).toInt(), // Amount in paise
           'bookingId': bookingId,
         }),
-      );
+      ).timeout(const Duration(seconds: 45));
+
+      debugPrint('Razorpay backend response status: ${response.statusCode}');
 
       if (response.statusCode != 200) {
-        throw Exception('Failed to create order on backend');
+        throw Exception('Server error (${response.statusCode}): ${response.body}');
       }
 
       final orderData = json.decode(response.body);
       final orderId = orderData['orderId'];
       final keyId = orderData['keyId'];
+
+      if (orderId == null || keyId == null) {
+        throw Exception('Invalid order data received from server');
+      }
 
       // 2. Open Razorpay Checkout
       var options = {
@@ -122,11 +129,10 @@ class RazorpayGateway implements PaymentGateway {
       _razorpay.open(options);
     } catch (e) {
       debugPrint('Error starting Razorpay: $e');
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error starting payment: $e')),
-        );
+      if (e.toString().contains('SocketException') || e.toString().contains('TimeoutException')) {
+        throw Exception('Connection error. The payment server might be waking up. Please try again.');
       }
+      rethrow;
     }
   }
 }

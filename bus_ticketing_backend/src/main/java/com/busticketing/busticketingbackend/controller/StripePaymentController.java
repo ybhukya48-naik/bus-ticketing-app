@@ -29,8 +29,9 @@ public class StripePaymentController {
 
         PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
                 .setAmount(Long.parseLong(data.get("amount").toString())) // amount in cents
-                .setCurrency("usd")
+                .setCurrency("inr")
                 .putMetadata("productName", "Bus Ticket")
+                .putMetadata("bookingId", data.get("bookingId").toString())
                 .build();
 
         PaymentIntent paymentIntent = PaymentIntent.create(params);

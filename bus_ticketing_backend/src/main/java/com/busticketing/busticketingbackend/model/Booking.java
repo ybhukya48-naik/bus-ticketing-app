@@ -17,11 +17,17 @@ public class Booking {
     @Column(name = "bus_number")
     private String busNumber;
 
+    @Column(name = "bus_id")
+    private Long busId;
+
     @Column(name = "route")
     private String route;
 
     @Column(name = "booking_date")
     private String bookingDate;
+
+    @Column(name = "travel_date")
+    private String travelDate;
 
     @Column(name = "number_of_seats")
     private int numberOfSeats;
@@ -38,17 +44,23 @@ public class Booking {
     @Column(name = "status")
     private String status; // e.g., PENDING, PAID, FAILED
 
+    @Column(name = "seats")
+    private String seats; // Comma separated seat numbers
+
     public Booking() {
     }
 
-    public Booking(String busNumber, String route, String bookingDate, int numberOfSeats, double totalPrice, String username, String status) {
+    public Booking(String busNumber, Long busId, String route, String bookingDate, String travelDate, int numberOfSeats, double totalPrice, String username, String status, String seats) {
         this.busNumber = busNumber;
+        this.busId = busId;
         this.route = route;
         this.bookingDate = bookingDate;
+        this.travelDate = travelDate;
         this.numberOfSeats = numberOfSeats;
         this.totalPrice = totalPrice;
         this.username = username;
         this.status = status;
+        this.seats = seats;
     }
 
     // Getters and Setters
@@ -68,6 +80,14 @@ public class Booking {
         this.busNumber = busNumber;
     }
 
+    public Long getBusId() {
+        return busId;
+    }
+
+    public void setBusId(Long busId) {
+        this.busId = busId;
+    }
+
     public String getRoute() {
         return route;
     }
@@ -82,6 +102,14 @@ public class Booking {
 
     public void setBookingDate(String bookingDate) {
         this.bookingDate = bookingDate;
+    }
+
+    public String getTravelDate() {
+        return travelDate;
+    }
+
+    public void setTravelDate(String travelDate) {
+        this.travelDate = travelDate;
     }
 
     public int getNumberOfSeats() {
@@ -122,5 +150,13 @@ public class Booking {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getSeats() {
+        return seats;
+    }
+
+    public void setSeats(String seats) {
+        this.seats = seats;
     }
 }

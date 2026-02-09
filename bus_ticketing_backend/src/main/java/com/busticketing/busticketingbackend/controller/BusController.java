@@ -10,11 +10,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/buses")
@@ -151,9 +151,26 @@ public class BusController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Bus> getBusById(@PathVariable Long id) {
+    public ResponseEntity<Bus> getBusById(@PathVariable @NonNull Long id) {
         return busService.getBusById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}/location")
+    public ResponseEntity<Bus> updateBusLocation(
+            @PathVariable @NonNull Long id,
+            @RequestParam Double latitude,
+            @RequestParam Double longitude,
+            @RequestParam(required = false) String currentLocation) {
+        return busService.getBusById(id).map(bus -> {
+            bus.setLatitude(latitude);
+            bus.setLongitude(longitude);
+            if (currentLocation != null) {
+                bus.setCurrentLocation(currentLocation);
+            }
+            Bus updatedBus = busService.saveBus(bus);
+            return ResponseEntity.ok(updatedBus);
+        }).orElse(ResponseEntity.notFound().build());
     }
 }

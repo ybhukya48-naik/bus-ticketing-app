@@ -5,17 +5,16 @@ import com.zaxxer.hikari.HikariDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.lang.NonNull;
 import java.util.concurrent.CompletableFuture;
 
 import javax.sql.DataSource;
 import java.net.URI;
-import java.net.URISyntaxException;
 
 @Configuration
 public class DatabaseConfig {
@@ -23,7 +22,7 @@ public class DatabaseConfig {
     private static final Logger logger = LoggerFactory.getLogger(DatabaseConfig.class);
 
     @Bean
-    public CommandLineRunner databaseWaker(DataSource dataSource) {
+    public CommandLineRunner databaseWaker(@NonNull DataSource dataSource) {
         return args -> {
             CompletableFuture.runAsync(() -> {
                 logger.info("Database waker started in background thread...");

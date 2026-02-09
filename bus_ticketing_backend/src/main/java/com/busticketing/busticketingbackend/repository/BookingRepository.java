@@ -7,5 +7,8 @@ import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
     List<Booking> findByUsername(String username);
+    List<Booking> findByBusId(Long busId);
+    List<Booking> findByBusIdAndTravelDate(Long busId, String travelDate);
+    List<Booking> findByBusIdAndBookingDateStartingWith(Long busId, String datePrefix);
     Optional<Booking> findByQrCodeData(String qrCodeData);
 }

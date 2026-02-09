@@ -31,27 +31,44 @@ class AuthService {
   }
 
   Future<bool> login(String username, String password) async {
-    try {
-      final response = await http.post(
-        Uri.parse('$baseUrl/login'),
-        headers: {'Content-Type': 'application/json'},
-        body: json.encode({'username': username, 'password': password}),
-      ).timeout(const Duration(seconds: 120));
+    int retryCount = 0;
+    const int maxRetries = 3;
 
-      debugPrint('Login response status: ${response.statusCode}');
+    while (retryCount < maxRetries) {
+      try {
+        final response = await http.post(
+          Uri.parse('$baseUrl/login'),
+          headers: {'Content-Type': 'application/json'},
+          body: json.encode({'username': username, 'password': password}),
+        ).timeout(const Duration(seconds: 45)); // Shorter timeout for each attempt
 
-      if (response.statusCode == 200) {
-        final Map<String, dynamic> responseBody = json.decode(response.body);
-        final String token = responseBody['token'];
-        final String username = responseBody['username'];
-        await _saveAuthData(token, username);
-        return true;
-      } else {
-        return false;
+        debugPrint('Login response status: ${response.statusCode}');
+
+        if (response.statusCode == 200) {
+          final Map<String, dynamic> responseBody = json.decode(response.body);
+          final String token = responseBody['token'];
+          final String username = responseBody['username'];
+          await _saveAuthData(token, username);
+          return true;
+        } else if (response.statusCode >= 500) {
+          // Server error, maybe waking up
+          throw Exception('Server error: ${response.statusCode}');
+        } else {
+          // Client error (401, 400 etc), don't retry
+          return false;
+        }
+      } catch (e) {
+        retryCount++;
+        debugPrint('Login attempt $retryCount failed: $e');
+        
+        if (retryCount >= maxRetries) {
+          rethrow; // Pass error to UI
+        }
+        // Wait a bit before retrying, server might be waking up
+        await Future.delayed(Duration(seconds: 5 * retryCount));
       }
-    } catch (e) {
-      return false;
     }
+    return false;
   }
 
   Future<void> logout() async {
@@ -86,17 +103,35 @@ class AuthService {
     
     while (retryCount < maxRetries) {
       try {
+        debugPrint('Registration attempt ${retryCount + 1} for: $email');
         final response = await http.post(
           Uri.parse('$baseUrl/register'),
           headers: {'Content-Type': 'application/json'},
-          body: json.encode({'username': name, 'email': email, 'password': password}),
-        ).timeout(const Duration(seconds: 120)); // Increased to 2 minutes
+          body: json.encode({
+            'username': name, // Using name as username as per current implementation
+            'email': email,
+            'password': password
+          }),
+        ).timeout(const Duration(seconds: 45)); // Reduced per-attempt timeout for quicker retries
+
+        debugPrint('Registration response status: ${response.statusCode}');
+        debugPrint('Registration response body: ${response.body}');
 
         if (response.statusCode == 201 || response.statusCode == 200) {
           return null;
+        } else if (response.statusCode >= 500) {
+          throw Exception('Server error: ${response.statusCode}');
         } else {
-          final errorData = json.decode(response.body);
-          return errorData['message'] ?? 'Registration failed';
+          try {
+            final errorData = json.decode(response.body);
+            return errorData['message'] ?? 'Registration failed (Status: ${response.statusCode})';
+          } catch (e) {
+            // If not JSON, return the body itself if it looks like a message
+            if (response.body.isNotEmpty && response.body.length < 100) {
+              return response.body;
+            }
+            return 'Registration failed with status: ${response.statusCode}';
+          }
         }
       } catch (e) {
         retryCount++;
@@ -104,12 +139,12 @@ class AuthService {
         
         if (retryCount >= maxRetries) {
           if (e.toString().contains('TimeoutException')) {
-            return 'The server is taking too long to wake up. Please wait 30 seconds and try again.';
+            return 'The server is taking too long to wake up. Please try again in a moment.';
           }
-          return 'Connection error. Please check your internet or try again later.';
+          return 'Connection error: ${e.toString().split(':').last.trim()}';
         }
-        // Exponentially wait a bit before retrying
-        await Future.delayed(Duration(seconds: 10 * retryCount));
+        // Wait before retrying
+        await Future.delayed(Duration(seconds: 5 * retryCount));
       }
     }
     return 'Registration failed after multiple attempts';

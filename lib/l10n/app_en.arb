@@ -1,0 +1,669 @@
+{
+  "appTitle": "Bus Ticketing System",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "welcomeMessage": "Where are you going today?",
+  "@welcomeMessage": {
+    "description": "Welcome message on the home screen"
+  },
+  "searchBuses": "Search Buses",
+  "from": "From",
+  "to": "To",
+  "date": "Date",
+  "profile": "Profile",
+  "wallet": "Wallet",
+  "myTickets": "My Tickets",
+  "settings": "Settings",
+  "popularRoutes": "Popular Routes",
+  "seeAll": "See All",
+  "startingFrom": "Starting from {price}",
+  "@startingFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "advancedFilters": "Advanced Filters",
+  "busType": "Bus Type",
+  "priceRange": "Price Range",
+  "all": "All",
+  "sleeper": "Sleeper",
+  "ac": "AC",
+  "nonAc": "Non-AC",
+  "luxury": "Luxury",
+  "selectSourceDest": "Please select source and destination",
+  "foundNearestStop": "Found nearest stop: {stopName}",
+  "@foundNearestStop": {
+    "placeholders": {
+      "stopName": {
+        "type": "String"
+      }
+    }
+  },
+  "listening": "Listening...",
+  "locationServicesDisabled": "Location services are disabled.",
+  "locationPermissionsDenied": "Location permissions are denied",
+  "locationPermissionsPermanentlyDenied": "Location permissions are permanently denied.",
+  "welcomeBack": "Welcome Back",
+  "signInToContinue": "Sign in to continue your journey",
+  "usernameOrEmail": "Username or Email",
+  "password": "Password",
+  "forgotPassword": "Forgot Password?",
+  "login": "LOGIN",
+  "or": "OR",
+  "loginWithBiometrics": "Login with Biometrics",
+  "dontHaveAccount": "Don't have an account? ",
+  "signUp": "Sign Up",
+  "loginSuccessful": "Login Successful!",
+  "loginFailed": "Login Failed. Please check your credentials.",
+  "enterBothCredentials": "Please enter both username and password",
+  "serverWakingUp": "Server is waking up from sleep. This may take up to a minute...",
+  "serverTakingTooLong": "Server is taking too long to respond. It might still be waking up. Please try again in 30 seconds.",
+  "retry": "Retry",
+  "createAccount": "Create Account",
+  "joinUsBetterJourney": "Join us for a better journey",
+  "fullName": "Full Name",
+  "emailAddress": "Email Address",
+  "confirmPassword": "Confirm Password",
+  "fillAllFields": "Please fill in all fields",
+  "passwordsDoNotMatch": "Passwords do not match!",
+  "registrationSuccessful": "Registration Successful! Please log in.",
+  "startingRegistration": "Starting registration. Connecting to server...",
+  "stillWaitingForServer": "Still waiting for the server. It is taking longer than usual, please stay on this screen...",
+  "almostThereServerReady": "Almost there! The server is nearly ready. Thank you for your patience.",
+  "alreadyHaveAccount": "Already have an account? ",
+  "signIn": "Sign In",
+  "sos": "SOS",
+  "estimatedArrival": "Estimated Arrival",
+  "distance": "Distance",
+  "busInRoute": "Bus is currently in {location}",
+  "@busInRoute": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "viewStops": "View Stops",
+  "liveLocationCopied": "Live location link copied to clipboard! Share it with family.",
+  "emergencySos": "Emergency SOS",
+  "sosConfirmation": "This will send your live location and bus details to emergency services and your registered emergency contacts. Do you want to proceed?",
+  "cancel": "CANCEL",
+  "triggerSos": "TRIGGER SOS",
+  "sosAlertActive": "SOS Alert Active",
+  "sosHelpOnWay": "Location shared with authorities and emergency contacts. Help is on the way.",
+  "dismiss": "Dismiss Alert",
+  "myBookings": "My Bookings",
+  "eTicketWallet": "E-Ticket Wallet",
+  "availableOffline": "Available offline for quick boarding",
+  "cancelTicket": "Cancel Ticket",
+  "cancelConfirmation": "Are you sure you want to cancel this ticket? The refund will be credited to your AI Wallet.",
+  "yesCancel": "YES, CANCEL",
+  "no": "NO",
+  "cancellationSubmitted": "Cancellation submitted successfully.",
+  "errorCancelling": "Failed to cancel booking. Please try again.",
+  "track": "TRACK",
+  "wallet_btn": "WALLET",
+  "cancel_btn": "CANCEL",
+  "trackingNotAvailable": "Tracking not available for this booking",
+  "errorLoadingTracking": "Error loading tracking: {error}",
+  "@errorLoadingTracking": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "busNumber": "Bus Number",
+  "route": "Route",
+  "seats": "Seats",
+  "status": "Status",
+  "downloadPdf": "DOWNLOAD PDF",
+  "downloadingTicket": "Downloading E-Ticket for {busNumber}...",
+  "@downloadingTicket": {
+    "placeholders": {
+      "busNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "ticketSaved": "E-Ticket saved to downloads!",
+  "confirmed": "CONFIRMED",
+  "boardingPass": "Boarding Pass",
+  "tapToEnlarge": "Tap to enlarge QR",
+  "close": "CLOSE",
+  "aiAssistant": "Travel AI",
+  "aiOnline": "Always Online",
+  "aiGreeting": "Hello! I am your AI Travel Assistant. How can I help you with your journey today?",
+  "askAnything": "Ask anything...",
+  "aiThinking": "AI is thinking",
+  "checkBooking": "Check My Booking",
+  "cancelTicketAction": "Cancel Ticket",
+  "paymentRefund": "Payment Refund",
+  "busDelayStatus": "Bus Delay Status",
+  "amenitiesInfo": "Amenities Info",
+  "stripePayment": "Stripe Payment",
+  "payWithStripe": "Pay with Stripe (International Card)",
+  "paymentProcessing": "Payment Processing...",
+  "paymentFailed": "Payment Failed",
+  "paymentCanceled": "Payment Canceled",
+  "paymentSuccess": "Payment Successful",
+  "razorpayPayment": "Razorpay (Card/UPI/Net)",
+  "upiQrPayment": "PhonePe / GPay (QR Scan)",
+  "scanToPay": "Scan to pay securely",
+  "upiAppsInfo": "Use any UPI app like GPay, PhonePe, or Paytm",
+  "iHavePaid": "I HAVE PAID",
+  "selectSeats": "SELECT SEATS",
+  "pleaseLoginToBook": "Please login to book seats",
+  "seatAlreadyLocked": "Seat is already locked by another user",
+  "refresh": "Refresh",
+  "maxSeatsReached": "Maximum 6 seats allowed",
+  "sessionExpired": "Session Expired",
+  "sessionExpiredMessage": "Your seat lock session has expired for security. Please restart.",
+  "restart": "Restart",
+  "continue_btn": "Continue",
+  "male": "Male",
+  "female": "Female",
+  "other": "Other",
+  "promoApplied": "Promo code applied! 10% discount added.",
+  "invalidPromo": "Invalid promo code",
+  "availableOffers": "Available Offers",
+  "flat10Off": "Flat 10% OFF",
+  "maxDiscount200": "Maximum discount up to ₹200",
+  "firstTripSpecial": "First Trip Special",
+  "flat100Off": "Flat ₹100 OFF on your first booking",
+  "fareBreakdown": "Fare Breakdown",
+  "baseFare": "Base Fare ({count} Seats)",
+  "@baseFare": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookingDiscount": "Booking Discount",
+  "promoDiscount": "Promo Discount",
+  "convenienceFee": "Convenience Fee",
+  "totalPayable": "Total Payable",
+  "pleaseLoginFirst": "Please login first",
+  "failedToCreateBooking": "Failed to create booking: {error}",
+  "@failedToCreateBooking": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "safetyFeatures": "Safety Features",
+  "womenSafetyMode": "Women Safety Mode",
+  "womenSafetyDesc": "Share live location with emergency contact during travel",
+  "emergencyContactNumber": "Emergency Contact Number",
+  "requiredForSafetyMode": "Required for Safety Mode",
+  "savingsMessage": "Great! You are saving ₹{amount} on this booking",
+  "@savingsMessage": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "inclusivePromoDiscount": "Inclusive of ₹{amount} promo discount",
+  "@inclusivePromoDiscount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "details": "Details",
+  "contactInformation": "Contact Information",
+  "ticketsUpdatesDesc": "For tickets and trip updates",
+  "safe": "Safe",
+  "emailId": "Email ID",
+  "enterValidEmail": "Enter a valid email",
+  "mobileNumber": "Mobile Number",
+  "enterValidPhone": "Enter a valid phone number",
+  "passengerDetails": "Passenger Details",
+  "passengerIndex": "Passenger {index}",
+  "@passengerIndex": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "seatIndex": "Seat {index}",
+  "@seatIndex": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "fullNameLabel": "Full Name",
+  "enterName": "Enter name",
+  "ageLabel": "Age",
+  "enterAge": "Enter age",
+  "safetySecurity": "Safety & Security",
+  "promoCode": "Promo Code",
+  "enterPromoCode": "Enter Promo Code",
+  "applied": "APPLIED",
+  "apply": "APPLY",
+  "viewAvailableOffers": "View available offers",
+  "discountPercent": "Discount (10%)",
+  "totalAmount": "Total Amount",
+  "payNow": "PAY NOW",
+  "connectionError": "Connection error. The payment server might be waking up. Please try again.",
+  "pleaseSelectPayment": "Please select a payment method.",
+  "paymentSuccessCashback": "Payment Successful! Cashback credited to AI Wallet.",
+  "completePayment": "Complete Payment",
+  "totalAmountLabel": "TOTAL AMOUNT",
+  "bookingIdLabel": "Booking ID",
+  "paymentMethod": "Payment Method",
+  "preparingSecurePayment": "Preparing secure payment...",
+  "retry": "RETRY",
+  "reviewsForBus": "Reviews for {busNumber}",
+  "@reviewsForBus": {
+    "placeholders": {
+      "busNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "ratingSummary": "{rating} / 5.0 ({count} ratings)",
+  "@ratingSummary": {
+    "placeholders": {
+      "rating": {
+        "type": "double"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsCount": "{count} reviews",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cheapest": "CHEAPEST",
+  "bestRated": "BEST RATED",
+  "earliest": "EARLIEST",
+  "saveAmount": "Save ₹{amount}",
+  "@saveAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "fromLabel": "From ",
+  "seatsAvailable": "{count} Seats",
+  "@seatsAvailable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "flashOffer": "Flash Offer: ₹{amount} off per seat!",
+  "@flashOffer": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "brandNewBus": "Brand New Bus",
+  "busSafetyCheck": "Bus Safety Check",
+  "aiPriceAnalysis": "AI Price Analysis",
+  "pricePrediction": "Our AI predicts prices will rise by {percent}% in the next {hours} hours due to high demand.",
+  "@pricePrediction": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "bestTimeToBook": "Best time to book! Prices are currently lower than average.",
+  "voiceSearchHint": "Try saying \"AC buses to Hyderabad\"",
+  "sortBy": "Sort By",
+  "priceSort": "Price",
+  "ratingSort": "Rating",
+  "timeSort": "Time",
+  "boardingPoints": "Boarding Points",
+  "droppingPoints": "Dropping Points",
+  "operators": "Operators",
+  "anywhere": "Anywhere",
+  "selectDate": "Select Date",
+  "feedbackSuccess": "Thank you! Your feedback matters.",
+  "writeReview": "WRITE A REVIEW",
+  "offers_label": "Offers",
+  "sortFilters": "Sort & Filters",
+  "searchHint": "Search bus, type or amenities...",
+  "newBuses": "New Buses",
+  "abhiAssured": "Abhi Assured",
+  "busDescription": "VE AC Sleeper",
+  "morning": "Morning",
+  "evening": "Evening",
+  "seater": "Seater",
+  "somethingWentWrong": "Oops! Something went wrong",
+  "tryAgain": "Try Again",
+  "noBusesFound": "No Buses Found",
+  "noBusesMessage": "We couldn't find any buses for this route today. Try another route or date.",
+  "groupDiscountApplied": "Group Discount Applied! You saved 10% on this booking.",
+  "addMoreForDiscount": "Add 1 more seat to get a 10% Group Discount!",
+  "seatsLabel": "Seats: {seats}",
+  "@seatsLabel": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "trackBus": "Track Bus",
+  "refreshSeats": "Refresh Seats",
+  "journeySummary": "{route} • {date}",
+  "seatsCount": "{count, plural, =1{1 Seat} other{{count} Seats}}",
+  "eTicket": "E-Ticket",
+  "backToHome": "BACK TO HOME",
+  "originLabel": "ORIGIN",
+  "destinationLabel": "DESTINATION",
+  "destinationWeather": "Destination Weather",
+  "dateLabel": "DATE",
+  "timeLabel": "TIME",
+  "busNoLabel": "BUS NO",
+  "seatsHeader": "SEATS",
+  "priceLabel": "PRICE",
+  "statusLabel": "STATUS",
+  "confirmed": "CONFIRMED",
+  "scanForBoarding": "SCAN FOR BOARDING",
+  "safetyInstructionText": "Please reach the boarding point 15 minutes before the scheduled time. Carry a valid photo ID.",
+  "netBankingPayment": "Net Banking",
+  "phonePePayment": "PhonePe",
+  "gPayPayment": "Google Pay",
+  "paytmPayment": "Paytm",
+  "razorpayPayment": "Razorpay",
+  "upiQrPayment": "UPI QR",
+  "payWithStripe": "Pay with Stripe",
+  "weatherInCity": "{condition}, {temp}°C in {city}",
+  "weatherBanner": "Current weather in {location}: {temp}°C, {condition}. {message}",
+  "@weatherBanner": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "temp": {
+        "type": "double"
+      },
+      "condition": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "rainyMessage": "Expect travel delays.",
+  "sunnyMessage": "Perfect for travel!",
+  "bookATicket": "Book a Ticket",
+  "origin": "Origin",
+  "destination": "Destination",
+  "passengers": "Passengers",
+  "failedToLoadStops": "Failed to load bus stops: {error}",
+  "pleaseFillDetails": "Please fill all booking details.",
+  "busTicketing": "BUS TICKETING",
+  "quickActions": "Quick Actions",
+  "history": "History",
+  "tracker": "Tracker",
+  "parcels": "Parcels",
+  "liveMap": "Live Map",
+  "safety": "Safety",
+  "support": "Support",
+  "aiTravelInsight": "AI Travel Insight",
+  "jioLocator": "Jio Locator",
+  "aiTipDefault": "Buses on common routes are usually 15% cheaper if booked before 9 AM. Traffic is expected to be light today.",
+  "aiRecommendationDefault": "Recommended: Morning AC Buses",
+  "aiTipRainy": "Heavy rain expected. Traffic is {traffic}. Expect delays on Mumbai-Pune route.",
+  "aiRecommendationRainy": "Safety Tip: Prefer Volvo/Sleeper",
+  "aiTipHeavyTraffic": "Heavy traffic alert! {event}. We recommend booking a bus with a later departure or an earlier one.",
+  "aiRecommendationHeavyTraffic": "Travel Alert: Expect 30m delay",
+  "aiTipHot": "High temperature alert ({temp}°C). Traffic is {traffic}. We recommend AC buses for a comfortable journey.",
+  "aiRecommendationHot": "Booking Tip: 40% AC seats left",
+  "aiTipPerfect": "It's {temp}°C and {condition} in {city}. Traffic is {traffic}. {eventMessage}",
+  "aiRecommendationPerfect": "Travel Insight: Ideal conditions",
+  "userNotLoggedIn": "User not logged in",
+  "rebooking": "Rebooking for {route}...",
+  "rateJourney": "Rate your journey",
+  "tripFeedback": "How was your trip with {busNumber}?",
+  "shareFeedback": "Share your feedback (optional)",
+  "thankYouFeedback": "Thank you for your feedback!",
+  "confirmed": "CONFIRMED",
+  "tapToEnlarge": "Tap to enlarge QR",
+  "rebook": "REBOOK",
+  "rateTrip": "RATE TRIP",
+  "noBookings": "No bookings found",
+  "startJourneyToday": "Start your journey today!",
+  "boardingPass": "Boarding Pass",
+  "aiWallet": "AI Wallet",
+  "recentTransactions": "Recent Transactions",
+  "travelSavingsGoal": "Travel Savings Goal",
+  "nextTrip": "Next Trip: {city}",
+  "saved": "saved",
+  "goal": "Goal",
+  "all": "All",
+  "debit": "Debit",
+  "credit": "Credit",
+  "reward": "Reward",
+  "currentBalance": "Current Balance",
+  "savings": "Savings",
+  "cashback": "Cashback",
+  "addMoney": "Add Money",
+  "scanAndPay": "Scan & Pay",
+  "rewards": "Rewards",
+  "noTransactionsYet": "No transactions yet",
+  "noFilterTransactions": "No {filter} transactions",
+  "busTracker": "Bus Tracker",
+  "enterBusNumber": "Enter Bus Number (e.g. AP01-1234)",
+  "busLabel": "Bus: {number}",
+  "typeLabel": "Type: {type}",
+  "recentBookings": "Your Recent Bookings",
+  "noActiveBookings": "No active bookings to track.",
+  "dateLabelWithParam": "Date: {date}",
+  "@dateLabelWithParam": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "track": "Track",
+  "errorLoadBus": "Could not load bus details: {error}",
+  "aiResponseBooking": "I can see your latest booking for {busNumber}. Would you like to view the E-Ticket or track the bus location?",
+  "aiResponseCancel": "Cancellation is easy! Just go to 'My Bookings', select your trip, and click 'Cancel'. Refunds are processed instantly to your AI Wallet.",
+  "aiResponseRefund": "Payments are secured via Razorpay/Stripe. If a transaction fails, refunds are initiated within 24 hours. Check your 'Wallet' for status.",
+  "aiResponseDelay": "Our AI predicts a {delay} delay for the {route} route due to traffic. You can track the real-time location using the 'Track' button.",
+  "aiResponseAmenities": "Most of our Premium buses offer Free Wi-Fi, AC, charging ports, and water bottles. Look for the icons in the bus listing!",
+  "aiResponseDefault": "That's an interesting question! I'm still learning, but I can help you book tickets, track buses, or manage your wallet. What would you like to do next?",
+  "safetySecurity": "Safety & Security",
+  "safetyPriority": "Your safety is our priority",
+  "safetySubtitle": "Manage your emergency contacts and safety preferences.",
+  "emergencyContact": "Emergency Contact",
+  "emergencyDesc": "This contact will be notified in case of an emergency during your trip.",
+  "addPhoneNumber": "Add phone number",
+  "updateContact": "Update Contact",
+  "activeFeatures": "Active Features",
+  "shareLiveLocation": "Share Live Location",
+  "shareLocationDesc": "Automatically share your trip progress with emergency contacts.",
+  "womenSafetyMode": "Women Safety Mode",
+  "womenSafetyDesc": "Prioritize buses with higher safety ratings and female-only seating.",
+  "highTemp": "H",
+  "lowTemp": "L",
+  "unknown": "Unknown",
+  "destination": "Destination",
+  "arrivalAlerts": "Arrival Alerts",
+  "arrivalAlertsDesc": "Get notified 500m before your destination.",
+  "safetyTip": "Keep your GPS on during the trip to enable \"Share Location\" and \"Arrival Alerts\".",
+  "exclusiveOffers": "Exclusive Offers",
+  "moreDeals": "More Deals for You",
+  "megaDeal": "MEGA DEAL",
+  "cashbackHero": "Get up to ₹200 Cashback",
+  "cashbackDesc": "On all bookings above ₹500 using AI-Wallet.",
+  "claimNow": "Claim Now",
+  "firstBookingOffer": "50% OFF on your first booking",
+  "validUntil": "Valid until {date}",
+  "weekendOffer": "Flat 20% OFF on weekend trips",
+  "validWeekend": "Valid for Sat & Sun bookings",
+  "studentOffer": "30% OFF for Students",
+  "studentOfferDesc": "Requires valid student ID verification",
+  "goPremium": "Go Premium",
+  "premiumDesc": "Get 0% service fee and priority support.",
+  "upgrade": "Upgrade",
+  "parcelService": "Parcel Service",
+  "bookParcel": "Book Parcel",
+  "trackParcel": "Track Parcel",
+  "parcelHistory": "Parcel History",
+  "senderDetails": "Sender Details",
+  "senderName": "Sender Name",
+  "senderPhone": "Sender Phone",
+  "receiverDetails": "Receiver Details",
+  "receiverName": "Receiver Name",
+  "receiverPhone": "Receiver Phone",
+  "parcelDetails": "Parcel Details",
+  "originCity": "Origin City",
+  "destinationCity": "Destination City",
+  "weightKg": "Weight (kg)",
+  "parcelType": "Parcel Type",
+  "bookParcelNow": "Book Parcel Now",
+  "enterTrackingNumber": "Enter Tracking Number",
+  "trackingHint": "e.g. PRL1700000000",
+  "trackingStatus": "Status: {status}",
+  "@trackingStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "enterTrackingToSeeStatus": "Enter a tracking number to see parcel status",
+  "bookingSuccessful": "Booking Successful",
+  "trackingNumberLabel": "Tracking Number: {number}",
+  "@trackingNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "totalPriceLabel": "Total Price: ₹{price}",
+  "@totalPriceLabel": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "trackingNote": "Please note your tracking number to track your parcel.",
+  "trackNow": "Track Now",
+  "ok": "OK",
+  "noParcelBookings": "No parcel bookings found.",
+  "statusLabelWithParam": "Status: {status}",
+  "@statusLabelWithParam": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "priceLabelWithParam": "Price: ₹{price}",
+  "@priceLabelWithParam": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "submit": "Submit",
+  "price": "Price",
+  "others": "Others",
+  "busArrivingDesc": "Bus {busNumber} is less than 500m away.",
+  "@busArrivingDesc": {
+    "placeholders": {
+      "busNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "routeLabel": "Route",
+  "bookedOnLabel": "Booked On",
+  "requiredField": "Required",
+  "senderLabel": "Sender",
+  "receiverLabel": "Receiver",
+  "typeLabelParcel": "Type",
+  "weightLabel": "Weight",
+  "documents": "Documents",
+  "electronics": "Electronics",
+  "fragile": "Fragile",
+  "liveTrackingTitle": "Live Tracking: {busNumber}",
+  "@liveTrackingTitle": {
+    "placeholders": {
+      "busNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "calculating": "Calculating...",
+  "distanceLabel": "Distance",
+  "nextStopLabel": "Next Stop: ",
+  "stopDriverMode": "Stop Driver Mode",
+  "startDriverMode": "Start Driver Mode",
+  "driverModeEnabled": "Driver Mode Enabled: Sending GPS updates",
+  "driverModeDisabled": "Driver Mode Disabled",
+  "busArrivingSoon": "Bus Arriving Soon!",
+  "myProfile": "My Profile",
+  "premiumMember": "Premium Member",
+  "ticketsLabel": "Tickets",
+  "pointsLabel": "Points",
+  "refundsLabel": "Refunds",
+  "referEarn": "Refer & Earn ₹{amount}",
+  "@referEarn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "referDesc": "Invite friends and get rewards on their first booking!",
+  "referralCodeCopied": "Referral code copied!",
+  "copyLabel": "COPY",
+  "savedPayments": "Saved Payments",
+  "savedPaymentsDesc": "Manage your cards and UPI IDs",
+  "notificationsTitle": "Notifications",
+  "notificationsDesc": "Trip updates and offers",
+  "biometricLogin": "Biometric Login",
+  "biometricDesc": "Secure login using your fingerprint/face",
+  "biometricsNotAvailable": "Biometrics not available on this device",
+  "helpSupport": "Help & Support",
+  "helpSupportDesc": "FAQs and customer care",
+  "logoutLabel": "LOGOUT",
+  "jioLocator": "Jio Locator",
+  "searchBusesHint": "Search buses or stops near you...",
+  "busRouteMap": "Bus Route Map",
+  "noStopsFound": "No stops found for this bus",
+  "keywordBooking": "booking",
+  "keywordCancel": "cancel",
+  "keywordRefund": "refund",
+  "keywordPayment": "payment",
+  "keywordDelay": "delay",
+  "keywordStatus": "status",
+  "keywordAmenities": "amenities",
+  "keywordWifi": "wifi"
+}

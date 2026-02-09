@@ -22,6 +22,9 @@ public class BookingController {
     @Autowired
     private BookingService bookingService;
 
+    @Autowired
+    private com.busticketing.busticketingbackend.service.SeatLockService seatLockService;
+
     @PostMapping
     public ResponseEntity<Booking> createBooking(@RequestBody Booking booking) {
         logger.info("Received booking request for bus: {}", booking.getBusNumber());
@@ -32,6 +35,19 @@ public class BookingController {
         try {
             Booking createdBooking = bookingService.createBooking(booking);
             logger.info("Booking created successfully with ID: {}", createdBooking.getId());
+            
+            // Remove temporary seat locks
+            if (booking.getSeats() != null && !booking.getSeats().isEmpty()) {
+                String[] seatArray = booking.getSeats().split(",");
+                java.util.List<Integer> seatNumbers = new java.util.ArrayList<>();
+                for (String s : seatArray) {
+                    try {
+                        seatNumbers.add(Integer.parseInt(s.trim()));
+                    } catch (NumberFormatException e) {}
+                }
+                seatLockService.unlockSeats(booking.getBusId(), seatNumbers, username);
+            }
+            
             return ResponseEntity.ok(createdBooking);
         } catch (Exception e) {
             logger.error("Error creating booking: {}", e.getMessage());
@@ -47,5 +63,21 @@ public class BookingController {
         List<Booking> bookings = bookingService.getBookingsByUsername(username);
         logger.debug("Found {} bookings for user: {}", bookings.size(), username);
         return ResponseEntity.ok(bookings);
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<Void> cancelBooking(@PathVariable Long id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String username = authentication.getName();
+        logger.info("User {} requested cancellation for booking ID: {}", username, id);
+        
+        boolean success = bookingService.cancelBooking(id, username);
+        if (success) {
+            logger.info("Booking {} cancelled successfully", id);
+            return ResponseEntity.ok().build();
+        } else {
+            logger.warn("Failed to cancel booking {}: Not found or unauthorized", id);
+            return ResponseEntity.notFound().build();
+        }
     }
 }
