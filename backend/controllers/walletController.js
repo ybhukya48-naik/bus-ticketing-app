@@ -27,4 +27,21 @@ async function transferWalletCredits(req, res, next) {
   }
 }
 
-module.exports = { getWalletBalance, getWalletHistory, transferWalletCredits };
+async function addWalletMoney(req, res, next) {
+  try {
+    const wallet = await walletService.addMoney({
+      userId: req.user.id,
+      amount: Number(req.body.amount || 0),
+    });
+    res.json(wallet);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  getWalletBalance,
+  getWalletHistory,
+  transferWalletCredits,
+  addWalletMoney,
+};
