@@ -4,20 +4,44 @@ const db = require('../config/db');
 const { generateTicketForBooking } = require('./ticketService');
 
 async function initiateUpiPayment({ bookingId, amount, upiId }) {
+  if (!bookingId) {
+    const error = new Error('bookingId is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const bookingLookup = await db.query(
+    'SELECT id FROM bookings WHERE booking_id = $1 LIMIT 1',
+    [bookingId]
+  );
+  const booking = bookingLookup.rows[0];
+  if (!booking) {
+    const error = new Error('Booking not found. Please create booking again.');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const normalizedUpi = String(upiId || '').trim();
+  if (!normalizedUpi || !normalizedUpi.includes('@')) {
+    const error = new Error('Valid UPI ID is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
   const isRazorpayConfigured = process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET;
 
   if (!isRazorpayConfigured) {
     const mockOrderId = `mock_order_${Date.now()}`;
     await db.query(
       `INSERT INTO payments (booking_id, provider_order_id, provider_payment_id, payment_method, status, amount, currency)
-       VALUES ((SELECT id FROM bookings WHERE booking_id = $1), $2, NULL, 'upi', 'initiated', $3, 'INR')`,
-      [bookingId, mockOrderId, amount]
+       VALUES ($1, $2, NULL, 'upi', 'initiated', $3, 'INR')`,
+      [booking.id, mockOrderId, amount]
     );
 
     return {
       paymentProvider: 'mock',
       paymentOrderId: mockOrderId,
-      upiIntentUrl: `upi://pay?pa=${encodeURIComponent(upiId || 'merchant@upi')}&pn=BussApp&am=${amount}&cu=INR`
+      upiIntentUrl: `upi://pay?pa=${encodeURIComponent(normalizedUpi)}&pn=BussApp&am=${amount}&cu=INR`
     };
   }
 
@@ -35,8 +59,8 @@ async function initiateUpiPayment({ bookingId, amount, upiId }) {
 
   await db.query(
     `INSERT INTO payments (booking_id, provider_order_id, provider_payment_id, payment_method, status, amount, currency, raw_payload)
-     VALUES ((SELECT id FROM bookings WHERE booking_id = $1), $2, NULL, 'upi', 'initiated', $3, $4, $5)`,
-    [bookingId, response.data.id, response.data.amount / 100, response.data.currency, response.data]
+     VALUES ($1, $2, NULL, 'upi', 'initiated', $3, $4, $5)`,
+    [booking.id, response.data.id, response.data.amount / 100, response.data.currency, response.data]
   );
 
   return {
@@ -45,11 +69,27 @@ async function initiateUpiPayment({ bookingId, amount, upiId }) {
     amount: response.data.amount / 100,
     currency: response.data.currency,
     keyId: process.env.RAZORPAY_KEY_ID,
-    upiIntentUrl: `upi://pay?pa=${encodeURIComponent(upiId || 'merchant@upi')}&pn=BussApp&am=${amount}&cu=INR`
+    upiIntentUrl: `upi://pay?pa=${encodeURIComponent(normalizedUpi)}&pn=BussApp&am=${amount}&cu=INR`
   };
 }
 
 async function verifyPayment({ bookingId, paymentStatus, providerPaymentId, providerOrderId }) {
+  if (!bookingId) {
+    const error = new Error('bookingId is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const bookingLookup = await db.query(
+    'SELECT id FROM bookings WHERE booking_id = $1 LIMIT 1',
+    [bookingId]
+  );
+  if (!bookingLookup.rows[0]) {
+    const error = new Error('Booking not found for payment verification');
+    error.statusCode = 404;
+    throw error;
+  }
+
   let status = paymentStatus === 'success' ? 'confirmed' : 'payment_failed';
 
   const isRazorpayConfigured = process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET;
