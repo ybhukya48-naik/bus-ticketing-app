@@ -1,0 +1,399 @@
+{
+  "dataset": "telangana_bus_network",
+  "districts": [
+    {
+      "name": "Hyderabad",
+      "mandals": ["Ameerpet", "Secunderabad", "Uppal", "Mehdipatnam", "LB Nagar", "MGBS", "JBS"]
+    },
+    {
+      "name": "Warangal",
+      "mandals": ["Kazipet", "Hanamkonda", "Warangal Urban", "Wardhannapet", "Narsampet"]
+    },
+    {
+      "name": "Karimnagar",
+      "mandals": ["Karimnagar", "Jammikunta", "Huzurabad"]
+    },
+    {
+      "name": "Nizamabad",
+      "mandals": ["Nizamabad", "Armoor", "Bodhan"]
+    },
+    {
+      "name": "Khammam",
+      "mandals": ["Khammam", "Wyra", "Sathupalli"]
+    },
+    {
+      "name": "Sangareddy",
+      "mandals": ["Sangareddy", "Patancheru", "Zaheerabad"]
+    },
+    {
+      "name": "Suryapet",
+      "mandals": ["Suryapet", "Kodad"]
+    },
+    {
+      "name": "Asifabad",
+      "mandals": ["Asifabad"]
+    }
+  ],
+  "stops": [
+    {"stop_id": "STOP001", "name": "MGBS", "district": "Hyderabad", "mandal": "MGBS", "type": "city_stop"},
+    {"stop_id": "STOP002", "name": "JBS", "district": "Hyderabad", "mandal": "JBS", "type": "city_stop"},
+    {"stop_id": "STOP003", "name": "Uppal", "district": "Hyderabad", "mandal": "Uppal", "type": "city_stop"},
+    {"stop_id": "STOP004", "name": "Ameerpet", "district": "Hyderabad", "mandal": "Ameerpet", "type": "city_stop"},
+    {"stop_id": "STOP005", "name": "LB Nagar", "district": "Hyderabad", "mandal": "LB Nagar", "type": "city_stop"},
+    {"stop_id": "STOP006", "name": "Kazipet", "district": "Warangal", "mandal": "Kazipet", "type": "city_stop"},
+    {"stop_id": "STOP007", "name": "Hanamkonda", "district": "Warangal", "mandal": "Hanamkonda", "type": "city_stop"},
+    {"stop_id": "STOP008", "name": "Warangal Bus Station", "district": "Warangal", "mandal": "Warangal Urban", "type": "depot"},
+    {"stop_id": "STOP009", "name": "Karimnagar Bus Station", "district": "Karimnagar", "mandal": "Karimnagar", "type": "depot"},
+    {"stop_id": "STOP010", "name": "Jammikunta", "district": "Karimnagar", "mandal": "Jammikunta", "type": "city_stop"},
+    {"stop_id": "STOP011", "name": "Nizamabad Bus Station", "district": "Nizamabad", "mandal": "Nizamabad", "type": "depot"},
+    {"stop_id": "STOP012", "name": "Armoor", "district": "Nizamabad", "mandal": "Armoor", "type": "city_stop"},
+    {"stop_id": "STOP013", "name": "Bodhan", "district": "Nizamabad", "mandal": "Bodhan", "type": "city_stop"},
+    {"stop_id": "STOP014", "name": "Khammam Bus Station", "district": "Khammam", "mandal": "Khammam", "type": "depot"},
+    {"stop_id": "STOP015", "name": "Wyra", "district": "Khammam", "mandal": "Wyra", "type": "city_stop"},
+    {"stop_id": "STOP016", "name": "Sathupalli", "district": "Khammam", "mandal": "Sathupalli", "type": "city_stop"},
+    {"stop_id": "STOP017", "name": "Sangareddy Bus Station", "district": "Sangareddy", "mandal": "Sangareddy", "type": "depot"},
+    {"stop_id": "STOP018", "name": "Zaheerabad", "district": "Sangareddy", "mandal": "Zaheerabad", "type": "city_stop"},
+    {"stop_id": "STOP019", "name": "Suryapet Bus Station", "district": "Suryapet", "mandal": "Suryapet", "type": "depot"},
+    {"stop_id": "STOP020", "name": "Kodad", "district": "Suryapet", "mandal": "Kodad", "type": "city_stop"},
+    {"stop_id": "STOP021", "name": "Asifabad", "district": "Asifabad", "mandal": "Asifabad", "type": "city_stop"}
+  ],
+  "bus_types": [
+    {"type": "Pallevelugu", "seats": 40, "seat_layout": "2+2", "amenities": ["Basic Seats"]},
+    {"type": "Express", "seats": 44, "seat_layout": "2+2", "amenities": ["Reclining Seats"]},
+    {"type": "Super Luxury", "seats": 36, "seat_layout": "2+2", "amenities": ["Pushback Seats", "Charging Port"]},
+    {"type": "Rajadhani AC", "seats": 40, "seat_layout": "2+2", "amenities": ["AC", "Pushback Seats", "Charging Port"]},
+    {"type": "Garuda Plus AC", "seats": 36, "seat_layout": "2+2", "amenities": ["AC", "Pushback Seats", "Charging Port", "Reading Light"]}
+  ],
+  "routes": [
+    {
+      "route_id": "ROUTE001",
+      "origin": "MGBS",
+      "destination": "Warangal Bus Station",
+      "distance_km": 145,
+      "stops": ["MGBS", "Uppal", "Kazipet", "Hanamkonda", "Warangal Bus Station"],
+      "services": [
+        {
+          "service_id": "ROUTE001_S1",
+          "bus_id": "BUS1001",
+          "operator": "Transitra",
+          "bus_type": "Super Luxury",
+          "amenities": ["Pushback Seats", "Charging Port"],
+          "seats_total": 36,
+          "seats_available": 12,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "booked"},
+            {"seat_id": "B1", "window": true, "ladies": true, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": false, "status": "available"}
+          ],
+          "departure": "06:00",
+          "arrival": "09:00",
+          "duration_min": 180,
+          "distance_km": 145,
+          "fare_inr": 363,
+          "service_type": "limited_stop",
+          "boarding_points": ["MGBS", "Uppal"],
+          "drop_points": ["Kazipet", "Hanamkonda", "Warangal Bus Station"]
+        },
+        {
+          "service_id": "ROUTE001_S2",
+          "bus_id": "BUS1002",
+          "operator": "Transitra",
+          "bus_type": "Express",
+          "amenities": ["Reclining Seats"],
+          "seats_total": 44,
+          "seats_available": 20,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "available"},
+            {"seat_id": "B1", "window": true, "ladies": false, "status": "booked"},
+            {"seat_id": "B2", "window": false, "ladies": true, "status": "available"}
+          ],
+          "departure": "08:30",
+          "arrival": "12:00",
+          "duration_min": 210,
+          "distance_km": 145,
+          "fare_inr": 232,
+          "service_type": "stopping",
+          "boarding_points": ["MGBS", "Uppal"],
+          "drop_points": ["Kazipet", "Hanamkonda", "Warangal Bus Station"]
+        },
+        {
+          "service_id": "ROUTE001_S3",
+          "bus_id": "BUS1003",
+          "operator": "Private",
+          "bus_type": "Garuda Plus AC",
+          "amenities": ["AC", "Pushback Seats", "Charging Port", "Reading Light"],
+          "seats_total": 36,
+          "seats_available": 14,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "booked"},
+            {"seat_id": "B1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": true, "status": "available"}
+          ],
+          "departure": "14:00",
+          "arrival": "17:00",
+          "duration_min": 180,
+          "distance_km": 145,
+          "fare_inr": 499,
+          "service_type": "non_stop",
+          "boarding_points": ["MGBS", "Uppal"],
+          "drop_points": ["Warangal Bus Station"]
+        }
+      ]
+    },
+    {
+      "route_id": "ROUTE002",
+      "origin": "MGBS",
+      "destination": "Karimnagar Bus Station",
+      "distance_km": 165,
+      "stops": ["MGBS", "Uppal", "Jammikunta", "Karimnagar Bus Station"],
+      "services": [
+        {
+          "service_id": "ROUTE002_S1",
+          "bus_id": "BUS2001",
+          "operator": "Transitra",
+          "bus_type": "Rajadhani AC",
+          "amenities": ["AC", "Pushback Seats", "Charging Port"],
+          "seats_total": 40,
+          "seats_available": 18,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "booked"},
+            {"seat_id": "B1", "window": true, "ladies": true, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": false, "status": "available"}
+          ],
+          "departure": "07:00",
+          "arrival": "10:30",
+          "duration_min": 210,
+          "distance_km": 165,
+          "fare_inr": 495,
+          "service_type": "non_stop",
+          "boarding_points": ["MGBS", "Uppal"],
+          "drop_points": ["Jammikunta", "Karimnagar Bus Station"]
+        },
+        {
+          "service_id": "ROUTE002_S2",
+          "bus_id": "BUS2002",
+          "operator": "Transitra",
+          "bus_type": "Pallevelugu",
+          "amenities": ["Basic Seats"],
+          "seats_total": 40,
+          "seats_available": 22,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "available"},
+            {"seat_id": "B1", "window": true, "ladies": false, "status": "booked"},
+            {"seat_id": "B2", "window": false, "ladies": true, "status": "available"}
+          ],
+          "departure": "11:00",
+          "arrival": "15:00",
+          "duration_min": 240,
+          "distance_km": 165,
+          "fare_inr": 198,
+          "service_type": "stopping",
+          "boarding_points": ["MGBS", "Uppal"],
+          "drop_points": ["Jammikunta", "Karimnagar Bus Station"]
+        }
+      ]
+    },
+    {
+      "route_id": "ROUTE003",
+      "origin": "MGBS",
+      "destination": "Nizamabad Bus Station",
+      "distance_km": 175,
+      "stops": ["MGBS", "Secunderabad", "Armoor", "Nizamabad Bus Station"],
+      "services": [
+        {
+          "service_id": "ROUTE003_S1",
+          "bus_id": "BUS3001",
+          "operator": "Transitra",
+          "bus_type": "Express",
+          "amenities": ["Reclining Seats"],
+          "seats_total": 44,
+          "seats_available": 20,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "booked"},
+            {"seat_id": "B1", "window": true, "ladies": true, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": false, "status": "available"}
+          ],
+          "departure": "06:30",
+          "arrival": "10:00",
+          "duration_min": 210,
+          "distance_km": 175,
+          "fare_inr": 280,
+          "service_type": "limited_stop",
+          "boarding_points": ["MGBS", "Secunderabad"],
+          "drop_points": ["Armoor", "Nizamabad Bus Station"]
+        },
+        {
+          "service_id": "ROUTE003_S2",
+          "bus_id": "BUS3002",
+          "operator": "Private",
+          "bus_type": "Super Luxury",
+          "amenities": ["Pushback Seats", "Charging Port"],
+          "seats_total": 36,
+          "seats_available": 16,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "available"},
+            {"seat_id": "B1", "window": true, "ladies": true, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": false, "status": "booked"}
+          ],
+          "departure": "16:00",
+          "arrival": "19:30",
+          "duration_min": 210,
+          "distance_km": 175,
+          "fare_inr": 455,
+          "service_type": "limited_stop",
+          "boarding_points": ["MGBS", "Secunderabad"],
+          "drop_points": ["Armoor", "Nizamabad Bus Station"]
+        }
+      ]
+    },
+    {
+      "route_id": "ROUTE004",
+      "origin": "MGBS",
+      "destination": "Khammam Bus Station",
+      "distance_km": 195,
+      "stops": ["MGBS", "LB Nagar", "Wyra", "Khammam Bus Station"],
+      "services": [
+        {
+          "service_id": "ROUTE004_S1",
+          "bus_id": "BUS4001",
+          "operator": "Transitra",
+          "bus_type": "Super Luxury",
+          "amenities": ["Pushback Seats", "Charging Port"],
+          "seats_total": 36,
+          "seats_available": 15,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "booked"},
+            {"seat_id": "B1", "window": true, "ladies": true, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": false, "status": "available"}
+          ],
+          "departure": "09:00",
+          "arrival": "13:00",
+          "duration_min": 240,
+          "distance_km": 195,
+          "fare_inr": 488,
+          "service_type": "limited_stop",
+          "boarding_points": ["MGBS", "LB Nagar"],
+          "drop_points": ["Wyra", "Khammam Bus Station"]
+        },
+        {
+          "service_id": "ROUTE004_S2",
+          "bus_id": "BUS4002",
+          "operator": "Transitra",
+          "bus_type": "Express",
+          "amenities": ["Reclining Seats"],
+          "seats_total": 44,
+          "seats_available": 24,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "available"},
+            {"seat_id": "B1", "window": true, "ladies": false, "status": "booked"},
+            {"seat_id": "B2", "window": false, "ladies": true, "status": "available"}
+          ],
+          "departure": "20:00",
+          "arrival": "23:55",
+          "duration_min": 235,
+          "distance_km": 195,
+          "fare_inr": 312,
+          "service_type": "stopping",
+          "boarding_points": ["MGBS", "LB Nagar"],
+          "drop_points": ["Wyra", "Khammam Bus Station"]
+        }
+      ]
+    },
+    {
+      "route_id": "ROUTE005",
+      "origin": "Sangareddy Bus Station",
+      "destination": "MGBS",
+      "distance_km": 65,
+      "stops": ["Sangareddy Bus Station", "Patancheru", "Ameerpet", "MGBS"],
+      "services": [
+        {
+          "service_id": "ROUTE005_S1",
+          "bus_id": "BUS5001",
+          "operator": "Transitra",
+          "bus_type": "Express",
+          "amenities": ["Reclining Seats"],
+          "seats_total": 44,
+          "seats_available": 26,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "available"},
+            {"seat_id": "B1", "window": true, "ladies": false, "status": "booked"},
+            {"seat_id": "B2", "window": false, "ladies": true, "status": "available"}
+          ],
+          "departure": "07:15",
+          "arrival": "09:00",
+          "duration_min": 105,
+          "distance_km": 65,
+          "fare_inr": 120,
+          "service_type": "limited_stop",
+          "boarding_points": ["Sangareddy Bus Station", "Patancheru"],
+          "drop_points": ["Ameerpet", "MGBS"]
+        }
+      ]
+    },
+    {
+      "route_id": "ROUTE006",
+      "origin": "Suryapet Bus Station",
+      "destination": "MGBS",
+      "distance_km": 138,
+      "stops": ["Suryapet Bus Station", "Kodad", "LB Nagar", "MGBS"],
+      "services": [
+        {
+          "service_id": "ROUTE006_S1",
+          "bus_id": "BUS6001",
+          "operator": "Transitra",
+          "bus_type": "Pallevelugu",
+          "amenities": ["Basic Seats"],
+          "seats_total": 40,
+          "seats_available": 19,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "booked"},
+            {"seat_id": "B1", "window": true, "ladies": true, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": false, "status": "available"}
+          ],
+          "departure": "05:45",
+          "arrival": "08:45",
+          "duration_min": 180,
+          "distance_km": 138,
+          "fare_inr": 166,
+          "service_type": "stopping",
+          "boarding_points": ["Suryapet Bus Station", "Kodad"],
+          "drop_points": ["LB Nagar", "MGBS"]
+        },
+        {
+          "service_id": "ROUTE006_S2",
+          "bus_id": "BUS6002",
+          "operator": "Private",
+          "bus_type": "Rajadhani AC",
+          "amenities": ["AC", "Pushback Seats", "Charging Port"],
+          "seats_total": 40,
+          "seats_available": 11,
+          "seat_map": [
+            {"seat_id": "A1", "window": true, "ladies": false, "status": "booked"},
+            {"seat_id": "A2", "window": false, "ladies": false, "status": "available"},
+            {"seat_id": "B1", "window": true, "ladies": false, "status": "available"},
+            {"seat_id": "B2", "window": false, "ladies": true, "status": "available"}
+          ],
+          "departure": "18:15",
+          "arrival": "21:00",
+          "duration_min": 165,
+          "distance_km": 138,
+          "fare_inr": 414,
+          "service_type": "non_stop",
+          "boarding_points": ["Suryapet Bus Station", "Kodad"],
+          "drop_points": ["LB Nagar", "MGBS"]
+        }
+      ]
+    }
+  ]
+}
