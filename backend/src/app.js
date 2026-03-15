@@ -19,7 +19,13 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'bussapp-backend' });
 });
 
+// Root route: helpful status for browsers and load balancers
+app.get('/', (_req, res) => {
+  res.json({ status: 'ok', service: 'bussapp-backend', message: 'TSRTC backend running' });
+});
 app.use('/api', routes);
+// Backward compatibility for clients still calling non-/api endpoints.
+app.use(routes);
 app.use(notFoundHandler);
 app.use(errorHandler);
 
