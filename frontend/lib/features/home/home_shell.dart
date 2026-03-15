@@ -3,12 +3,13 @@ import 'dart:async';
 
 import 'package:provider/provider.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
 import '../../core/widgets/auth_gate.dart';
 import '../../providers/auth_provider.dart';
 import '../account/account_screen.dart';
 import '../bookings/bookings_screen.dart';
-import '../help/help_screen.dart';
+import '../parcel/parcel_screen.dart';
 import '../wallet/wallet_screen.dart';
 import 'home_screen.dart';
 
@@ -25,9 +26,9 @@ class _HomeShellState extends State<HomeShell> {
 
   final _pages = const [
     HomeScreen(),
-    WalletScreen(),
     BookingsScreen(),
-    HelpScreen(),
+    ParcelScreen(),
+    WalletScreen(),
     AccountScreen(),
   ];
 
@@ -53,7 +54,7 @@ class _HomeShellState extends State<HomeShell> {
 
   Future<void> _onNavTap(int index) async {
     if (index == 1) {
-      final ok = await ensureLoggedIn(context, actionLabel: 'wallet access');
+      final ok = await ensureLoggedIn(context, actionLabel: 'booking history');
       if (!mounted) {
         return;
       }
@@ -61,8 +62,8 @@ class _HomeShellState extends State<HomeShell> {
         return;
       }
     }
-    if (index == 2) {
-      final ok = await ensureLoggedIn(context, actionLabel: 'booking history');
+    if (index == 3) {
+      final ok = await ensureLoggedIn(context, actionLabel: 'wallet access');
       if (!mounted) {
         return;
       }
@@ -88,16 +89,38 @@ class _HomeShellState extends State<HomeShell> {
 
     return Scaffold(
       body: IndexedStack(index: _currentIndex, children: _pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: _onNavTap,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet), label: 'TripCash'),
-          NavigationDestination(icon: Icon(Icons.confirmation_num_outlined), selectedIcon: Icon(Icons.confirmation_num), label: 'Bookings'),
-          NavigationDestination(icon: Icon(Icons.support_agent_outlined), selectedIcon: Icon(Icons.support_agent), label: 'Help'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Account'),
-        ],
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AppColors.accentGold, width: 1),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _currentIndex,
+          onDestinationSelected: _onNavTap,
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Home'),
+            NavigationDestination(
+                icon: Icon(Icons.confirmation_num_outlined),
+                selectedIcon: Icon(Icons.confirmation_num),
+                label: 'Bookings'),
+            NavigationDestination(
+                icon: Icon(Icons.inventory_2_outlined),
+                selectedIcon: Icon(Icons.inventory_2),
+                label: 'Parcel'),
+            NavigationDestination(
+                icon: Icon(Icons.account_balance_wallet_outlined),
+                selectedIcon: Icon(Icons.account_balance_wallet),
+                label: 'Wallet'),
+            NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Profile'),
+          ],
+        ),
       ),
     );
   }
