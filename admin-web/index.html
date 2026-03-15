@@ -8,10 +8,10 @@
   </head>
   <body>
     <div class="container">
-      <section id="loginView" class="card" style="max-width: 460px; margin: 80px auto;">
+      <section id="loginView" class="card auth-card">
         <h1>Admin Login</h1>
         <p class="muted">Standalone web dashboard for admin and operator access.</p>
-        <div class="grid" style="margin-top: 12px;">
+        <div class="grid auth-grid">
           <input id="email" type="email" placeholder="admin@bussapp.com" />
           <input id="password" type="password" placeholder="password" />
           <button id="loginBtn">Login</button>
@@ -22,10 +22,10 @@
       <section id="dashboardView" class="hidden">
         <div class="topbar">
           <div>
-            <h1 style="margin-bottom: 4px;">Operations Dashboard</h1>
+            <h1 class="title-tight">Operations Dashboard</h1>
             <p class="muted" id="adminIdentity">Signed in</p>
           </div>
-          <div style="display: flex; gap: 8px;">
+          <div class="toolbar-actions">
             <button class="secondary" id="refreshBtn">Refresh</button>
             <button class="danger" id="logoutBtn">Logout</button>
           </div>
@@ -33,7 +33,7 @@
 
         <div class="grid grid-4" id="statsGrid"></div>
 
-        <div class="grid grid-2" style="margin-top: 14px;">
+        <div class="grid grid-2 section-gap">
           <div class="card">
             <h3>Live Buses</h3>
             <div class="map-box" id="liveMapBox"></div>
@@ -51,7 +51,7 @@
           </div>
         </div>
 
-        <div class="grid" style="margin-top: 14px; gap: 14px;">
+        <div class="grid section-gap">
           <div class="card">
             <h3>Recent Bookings</h3>
             <table class="table">
