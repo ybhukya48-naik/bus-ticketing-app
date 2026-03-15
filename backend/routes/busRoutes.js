@@ -3,6 +3,7 @@ const { searchBuses, getSearchableStops, getBusDetails, getBusSeats, getBoarding
 
 const router = express.Router();
 
+router.get('/', searchBuses);
 router.get('/search', searchBuses);
 router.get('/cities', getSearchableStops);
 router.get('/:id', getBusDetails);
