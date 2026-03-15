@@ -44,7 +44,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
           unique.add(value);
         }
       }
-      final list = unique.toList()..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+      final list = unique.toList()
+        ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
       if (!mounted) {
         return;
       }
@@ -61,6 +62,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
         'Hanamkonda',
         'Kazipet',
         'Hyderabad',
+        'Asifabad',
         'Vijayawada',
         'Karimnagar',
         'Bengaluru',
@@ -83,7 +85,8 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
       return;
     }
     setState(() {
-      _filteredCities = _allCities.where((c) => c.toLowerCase().contains(term)).toList();
+      _filteredCities =
+          _allCities.where((c) => c.toLowerCase().contains(term)).toList();
     });
   }
 
@@ -118,25 +121,30 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          Text('Available Stops', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          Text('Available Stops',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           if (_loading)
-            const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+            const Center(
+                child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: CircularProgressIndicator()))
           else if (_filteredCities.isEmpty)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 24),
               child: Text('No matching stops found'),
             )
           else
-            ..._filteredCities
-                .map(
-                  (city) => ListTile(
-                    title: Text(city),
-                    trailing: const Icon(Icons.north_west),
-                    onTap: () => _selectCity(city),
-                  ),
-                )
-                .toList(),
+            ..._filteredCities.map(
+              (city) => ListTile(
+                title: Text(city),
+                trailing: const Icon(Icons.north_west),
+                onTap: () => _selectCity(city),
+              ),
+            ),
         ],
       ),
     );
