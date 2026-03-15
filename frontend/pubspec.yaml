@@ -33,6 +33,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - bussesdata.json
     - assets/images/
     - assets/icons/
     - assets/animations/
