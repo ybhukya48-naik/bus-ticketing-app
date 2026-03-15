@@ -119,6 +119,83 @@ Key env vars are documented in `backend/.env.example`, including:
 - Maps and notifications: `GOOGLE_MAPS_API_KEY`, `FCM_*`
 - Admin bootstrap creds and TGSRTC sync variables
 
+## Deploy Node Backend On Render
+
+This repo now includes a Render Blueprint file: `render.yaml`.
+
+### Option A: Blueprint deploy (recommended)
+
+1. Push repository to GitHub (already done).
+2. In Render dashboard, choose **New +** -> **Blueprint**.
+3. Select this repository.
+4. Render reads `render.yaml` and creates:
+	- one web service (`tgsrtcnew-backend`)
+	- one PostgreSQL database (`tgsrtcnew-db`)
+5. Fill secret env vars in Render (those marked `sync: false`).
+6. Deploy.
+
+### Option B: Manual service deploy
+
+If you do not use blueprint:
+
+- Runtime: Node
+- Root directory: `backend`
+- Build command: `npm ci`
+- Start command: `npm start`
+- Health check path: `/health`
+- Add all env vars from `backend/.env.example`
+
+### Run migrations on Render database
+
+After service and DB are live, open Render Shell for the backend service and run:
+
+```bash
+cd backend
+npm run migrate
+```
+
+Then verify:
+
+- `GET https://<your-render-service>.onrender.com/health`
+- Bus search endpoint with real query params
+
+## Build Android APK (Connected To Render Backend)
+
+Because APK cannot call localhost, pass the Render API URL using dart define.
+
+### 1. Build release APK
+
+```bash
+cd frontend
+flutter clean
+flutter pub get
+flutter build apk --release --dart-define=API_BASE_URL=https://<your-render-service>.onrender.com/api
+```
+
+Output APK:
+
+- `frontend/build/app/outputs/flutter-apk/app-release.apk`
+
+### 2. Build split-per-ABI APKs (smaller size)
+
+```bash
+flutter build apk --release --split-per-abi --dart-define=API_BASE_URL=https://<your-render-service>.onrender.com/api
+```
+
+### 3. Optional AAB for Play Store
+
+```bash
+flutter build appbundle --release --dart-define=API_BASE_URL=https://<your-render-service>.onrender.com/api
+```
+
+## APK + Server Checklist
+
+- Backend service status is healthy on Render
+- Database migrations completed on Render DB
+- CORS allows your mobile/web origins (current backend uses broad CORS)
+- `API_BASE_URL` points to Render URL ending with `/api`
+- Razorpay/Twilio/Google/Firebase production keys configured in Render env
+
 ## What Is Still Needed For Fullest Production Readiness
 
 ### High priority
