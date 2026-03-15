@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BussApp Admin Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <section id="loginView" class="card" style="max-width: 460px; margin: 80px auto;">
+        <h1>Admin Login</h1>
+        <p class="muted">Standalone web dashboard for admin and operator access.</p>
+        <div class="grid" style="margin-top: 12px;">
+          <input id="email" type="email" placeholder="admin@bussapp.com" />
+          <input id="password" type="password" placeholder="password" />
+          <button id="loginBtn">Login</button>
+          <p id="loginError" class="muted"></p>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="hidden">
+        <div class="topbar">
+          <div>
+            <h1 style="margin-bottom: 4px;">Operations Dashboard</h1>
+            <p class="muted" id="adminIdentity">Signed in</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="secondary" id="refreshBtn">Refresh</button>
+            <button class="danger" id="logoutBtn">Logout</button>
+          </div>
+        </div>
+
+        <div class="grid grid-4" id="statsGrid"></div>
+
+        <div class="grid grid-2" style="margin-top: 14px;">
+          <div class="card">
+            <h3>Live Buses</h3>
+            <div class="map-box" id="liveMapBox"></div>
+          </div>
+          <div class="card">
+            <h3>Quick Create Schedule</h3>
+            <div class="grid">
+              <input id="qcBusId" placeholder="Bus ID" />
+              <input id="qcRouteId" placeholder="Route ID" />
+              <input id="qcDeparture" type="datetime-local" />
+              <input id="qcArrival" type="datetime-local" />
+              <button id="createScheduleBtn">Create Schedule</button>
+              <p id="quickCreateMsg" class="muted"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 14px; gap: 14px;">
+          <div class="card">
+            <h3>Recent Bookings</h3>
+            <table class="table">
+              <thead>
+                <tr><th>Booking</th><th>User</th><th>Route</th><th>Status</th><th>Amount</th><th>Action</th></tr>
+              </thead>
+              <tbody id="bookingsBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Buses</h3>
+            <table class="table">
+              <thead>
+                <tr><th>Bus</th><th>Operator</th><th>Type</th><th>Seats</th><th>Status</th></tr>
+              </thead>
+              <tbody id="busesBody"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Routes</h3>
+            <table class="table">
+              <thead>
+                <tr><th>Route</th><th>From</th><th>To</th><th>Distance</th></tr>
+              </thead>
+              <tbody id="routesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

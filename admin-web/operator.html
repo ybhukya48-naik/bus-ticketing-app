@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BussApp Operator Panel</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <section class="card" style="max-width: 500px; margin: 50px auto;">
+        <h1>Operator Quick Panel</h1>
+        <p class="muted">Create buses/routes/schedules and watch operational feed.</p>
+        <div class="grid">
+          <input id="email" type="email" placeholder="operator@bussapp.com" />
+          <input id="password" type="password" placeholder="password" />
+          <button id="loginBtn">Operator Login</button>
+          <p id="authMsg" class="muted"></p>
+        </div>
+      </section>
+
+      <section id="opsView" class="hidden">
+        <div class="topbar">
+          <h2>Operator Console</h2>
+          <button id="refreshBtn" class="secondary">Refresh</button>
+        </div>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3>Create Bus</h3>
+            <div class="grid">
+              <input id="busNumber" placeholder="Bus Number" />
+              <input id="busName" placeholder="Bus Name" />
+              <input id="busType" placeholder="AC Sleeper" />
+              <input id="busSeats" placeholder="36" />
+              <button id="createBusBtn">Create Bus</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Create Route</h3>
+            <div class="grid">
+              <input id="routeSource" placeholder="Hyderabad" />
+              <input id="routeDestination" placeholder="Warangal" />
+              <input id="routeDistance" placeholder="152" />
+              <button id="createRouteBtn">Create Route</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 14px;">
+          <h3>Schedules</h3>
+          <table class="table">
+            <thead>
+              <tr><th>Schedule</th><th>Bus</th><th>Route</th><th>Departure</th><th>Fare</th></tr>
+            </thead>
+            <tbody id="schedulesBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const API = "http://localhost:5050/api";
+      let token = "";
+
+      const authMsg = document.getElementById("authMsg");
+      const opsView = document.getElementById("opsView");
+
+      function headers() {
+        return {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        };
+      }
+
+      async function req(path, options = {}) {
+        const res = await fetch(`${API}${path}`, options);
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || json.message || "Request failed");
+        return json;
+      }
+
+      async function loadSchedules() {
+        const data = await req("/operator/schedules", { headers: headers() });
+        const rows = (data.schedules || []).map((s) => `
+          <tr>
+            <td>${s.schedule_id}</td>
+            <td>${s.bus_name || s.bus_id}</td>
+            <td>${s.source_city || "-"} -> ${s.destination_city || "-"}</td>
+            <td>${s.departure_time || "-"}</td>
+            <td>INR ${s.base_fare || "-"}</td>
+          </tr>
+        `);
+        document.getElementById("schedulesBody").innerHTML = rows.join("") || `<tr><td colspan="5" class="muted">No schedules found.</td></tr>`;
+      }
+
+      document.getElementById("loginBtn").onclick = async () => {
+        authMsg.textContent = "";
+        try {
+          const response = await req("/operator/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: document.getElementById("email").value.trim(),
+              password: document.getElementById("password").value,
+            }),
+          });
+          token = response.token;
+          opsView.classList.remove("hidden");
+          await loadSchedules();
+        } catch (error) {
+          authMsg.textContent = error.message;
+        }
+      };
+
+      document.getElementById("refreshBtn").onclick = () => loadSchedules().catch((e) => (authMsg.textContent = e.message));
+
+      document.getElementById("createBusBtn").onclick = async () => {
+        try {
+          await req("/operator/buses", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({
+              busNumber: document.getElementById("busNumber").value,
+              name: document.getElementById("busName").value,
+              busType: document.getElementById("busType").value,
+              totalSeats: Number(document.getElementById("busSeats").value || "36"),
+            }),
+          });
+          await loadSchedules();
+        } catch (error) {
+          authMsg.textContent = error.message;
+        }
+      };
+
+      document.getElementById("createRouteBtn").onclick = async () => {
+        try {
+          await req("/operator/routes", {
+            method: "POST",
+            headers: headers(),
+            body: JSON.stringify({
+              sourceCity: document.getElementById("routeSource").value,
+              destinationCity: document.getElementById("routeDestination").value,
+              distanceKm: Number(document.getElementById("routeDistance").value || "100"),
+            }),
+          });
+          await loadSchedules();
+        } catch (error) {
+          authMsg.textContent = error.message;
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,28 @@
+const express = require('express');
+const authRoutes = require('./authRoutes');
+const busRoutes = require('./busRoutes');
+const bookingRoutes = require('./bookingRoutes');
+const paymentRoutes = require('./paymentRoutes');
+const walletRoutes = require('./walletRoutes');
+const trackingRoutes = require('./trackingRoutes');
+const adminRoutes = require('./adminRoutes');
+const operatorRoutes = require('./operatorRoutes');
+const driverRoutes = require('./driverRoutes');
+const transportRoutes = require('./transportRoutes');
+const seatRoutes = require('./seatRoutes');
+
+const router = express.Router();
+
+router.use('/auth', authRoutes);
+router.use('/buses', busRoutes);
+router.use('/bookings', bookingRoutes);
+router.use('/payments', paymentRoutes);
+router.use('/wallet', walletRoutes);
+router.use('/tracking', trackingRoutes);
+router.use('/admin', adminRoutes);
+router.use('/operator', operatorRoutes);
+router.use('/driver', driverRoutes);
+router.use('/transport', transportRoutes);
+router.use('/seats', seatRoutes);
+
+module.exports = router;

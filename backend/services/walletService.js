@@ -1,0 +1,54 @@
+const db = require('../config/db');
+const { getOrCreateWallet, getWalletHistory } = require('../models/walletModel');
+
+async function walletBalance(userId) {
+  return getOrCreateWallet(userId);
+}
+
+async function walletHistory(userId) {
+  return getWalletHistory(userId);
+}
+
+async function transferCredits({ userId, amount, description }) {
+  if (amount <= 0) {
+    const error = new Error('Transfer amount should be greater than zero');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const walletResult = await client.query('SELECT * FROM wallets WHERE user_id = $1 FOR UPDATE', [userId]);
+    if (walletResult.rows.length === 0) {
+      throw Object.assign(new Error('Wallet does not exist'), { statusCode: 404 });
+    }
+
+    const wallet = walletResult.rows[0];
+    if (Number(wallet.balance) < Number(amount)) {
+      throw Object.assign(new Error('Insufficient wallet balance'), { statusCode: 400 });
+    }
+
+    await client.query(
+      'UPDATE wallets SET balance = balance - $1, redeemable_balance = redeemable_balance + $1, updated_at = NOW() WHERE id = $2',
+      [amount, wallet.id]
+    );
+
+    await client.query(
+      `INSERT INTO wallet_transactions (wallet_id, transaction_type, amount, description)
+       VALUES ($1, 'transfer', $2, $3)`,
+      [wallet.id, amount, description || 'Wallet transfer']
+    );
+
+    await client.query('COMMIT');
+    return { transferred: true };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { walletBalance, walletHistory, transferCredits };

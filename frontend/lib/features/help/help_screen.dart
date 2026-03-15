@@ -1,0 +1,226 @@
+import 'package:flutter/material.dart';
+
+import '../../core/services/app_session.dart';
+import '../../core/services/booking_api_service.dart';
+
+class HelpScreen extends StatefulWidget {
+  const HelpScreen({super.key});
+
+  @override
+  State<HelpScreen> createState() => _HelpScreenState();
+}
+
+class _HelpScreenState extends State<HelpScreen> {
+  final _service = BookingApiService();
+  List<dynamic> _recentTrips = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecentTrips();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final issues = AppSession.recentIssues;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Help'),
+        actions: [
+          IconButton(onPressed: _loadRecentTrips, icon: const Icon(Icons.refresh)),
+        ],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          Row(
+            children: [
+              Text('Need help with this trip?', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const Spacer(),
+              TextButton(onPressed: () {}, child: const Text('View all')),
+            ],
+          ),
+          if (_recentTrips.isEmpty)
+            const _EmptySupportState(
+              icon: Icons.luggage_outlined,
+              title: 'No recent trips',
+              subtitle: 'Your latest booked trips will appear here.',
+            )
+          else
+            ..._recentTrips.take(3).map((raw) {
+              final trip = Map<String, dynamic>.from(raw as Map);
+              return Card(
+                child: ListTile(
+                  leading: const Icon(Icons.directions_bus_outlined),
+                  title: Text('${trip['source_city']} -> ${trip['destination_city']}'),
+                  subtitle: Text('${trip['departure_time']} • ${trip['status']}'),
+                  trailing: const Icon(Icons.chevron_right),
+                ),
+              );
+            }),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Text('Recent issues', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              const Spacer(),
+              TextButton(onPressed: () {}, child: const Text('View all')),
+            ],
+          ),
+          if (issues.isEmpty)
+            const _EmptySupportState(
+              icon: Icons.folder_open_outlined,
+              title: 'No recent issues',
+              subtitle: 'Reported issues and feedback will appear here.',
+            )
+          else
+            ...issues.take(5).map(
+              (issue) => Card(
+                child: ListTile(
+                  leading: const Icon(Icons.report_problem_outlined),
+                  title: Text(issue['title'] ?? 'Issue'),
+                  subtitle: Text(issue['detail'] ?? ''),
+                  trailing: const Icon(Icons.chevron_right),
+                ),
+              ),
+            ),
+          const SizedBox(height: 12),
+          Text('FAQ', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          GridView.count(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            childAspectRatio: 1.5,
+            children: const [
+              _FaqCard(title: 'Bus FAQ', icon: Icons.directions_bus),
+              _FaqCard(title: 'Train FAQ', icon: Icons.train_outlined),
+              _FaqCard(title: 'Hotels FAQ', icon: Icons.hotel_outlined),
+              _FaqCard(title: 'Metro FAQ', icon: Icons.tram_outlined),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            height: 90,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: const [
+                _GuideCard(title: 'How ticket works'),
+                SizedBox(width: 10),
+                _GuideCard(title: 'Payment failure help'),
+                SizedBox(width: 10),
+                _GuideCard(title: 'Cancellation policy'),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _loadRecentTrips() async {
+    final token = AppSession.userToken;
+    if (token == null) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _recentTrips = const []);
+      return;
+    }
+
+    try {
+      final bookings = await _service.userBookings(token);
+      if (!mounted) {
+        return;
+      }
+      setState(() {
+        _recentTrips = bookings;
+      });
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _recentTrips = const []);
+    }
+  }
+}
+
+class _EmptySupportState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _EmptySupportState({required this.icon, required this.title, required this.subtitle});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(top: 6, bottom: 12),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: const Color(0xFFF7F7FB),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, size: 54, color: const Color(0xFF6D7890)),
+          const SizedBox(height: 8),
+          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+          const SizedBox(height: 4),
+          Text(subtitle, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
+
+class _FaqCard extends StatelessWidget {
+  final String title;
+  final IconData icon;
+
+  const _FaqCard({required this.title, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: () {},
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon),
+              const SizedBox(height: 6),
+              Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideCard extends StatelessWidget {
+  final String title;
+
+  const _GuideCard({required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 200,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFDEBEC),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Center(
+        child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+}
