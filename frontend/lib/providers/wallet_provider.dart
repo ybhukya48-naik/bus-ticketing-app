@@ -9,9 +9,11 @@ class WalletProvider extends ChangeNotifier {
 
   bool loading = false;
   Map<String, dynamic>? wallet;
+  List<dynamic> history = const [];
 
   void clear() {
     wallet = null;
+    history = const [];
     loading = false;
     notifyListeners();
   }
@@ -20,6 +22,7 @@ class WalletProvider extends ChangeNotifier {
     final token = AppSession.userToken;
     if (token == null) {
       wallet = null;
+      history = const [];
       loading = false;
       notifyListeners();
       return;
@@ -29,6 +32,24 @@ class WalletProvider extends ChangeNotifier {
     notifyListeners();
     try {
       wallet = await _api.wallet.balance(token);
+      history = await _api.wallet.history(token);
+    } finally {
+      loading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> addMoney(double amount) async {
+    final token = AppSession.userToken;
+    if (token == null) {
+      return;
+    }
+    loading = true;
+    notifyListeners();
+    try {
+      await _api.wallet.addMoney(token: token, amount: amount);
+      wallet = await _api.wallet.balance(token);
+      history = await _api.wallet.history(token);
     } finally {
       loading = false;
       notifyListeners();
