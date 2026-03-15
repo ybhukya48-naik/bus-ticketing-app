@@ -30,18 +30,25 @@ class AuthProvider extends ChangeNotifier {
     AppSession.userName = user['name']?.toString();
     AppSession.userEmail = user['email']?.toString();
     AppSession.userPhone = user['phoneNumber']?.toString();
+    AppSession.userPhotoUrl = user['photoUrl']?.toString() ??
+        user['avatar']?.toString() ??
+        user['profilePicture']?.toString();
     AppSession.username = user['username']?.toString();
     AppSession.userCity = user['city']?.toString();
     final wb = user['walletBalance'];
-    AppSession.userWalletBalance = wb is num ? wb.toDouble() : double.tryParse(wb?.toString() ?? '');
+    AppSession.userWalletBalance =
+        wb is num ? wb.toDouble() : double.tryParse(wb?.toString() ?? '');
     final saved = user['savedPassengers'];
     if (saved is List) {
-      AppSession.savedPassengers = saved.map((item) {
-        if (item is Map) {
-          return Map<String, dynamic>.from(item);
-        }
-        return <String, dynamic>{};
-      }).where((item) => item.isNotEmpty).toList();
+      AppSession.savedPassengers = saved
+          .map((item) {
+            if (item is Map) {
+              return Map<String, dynamic>.from(item);
+            }
+            return <String, dynamic>{};
+          })
+          .where((item) => item.isNotEmpty)
+          .toList();
     } else {
       AppSession.savedPassengers = [];
     }
@@ -54,9 +61,14 @@ class AuthProvider extends ChangeNotifier {
     }
     final user = Map<String, dynamic>.from(rawUser);
     AppSession.userId = user['id']?.toString();
-    AppSession.userName = user['name']?.toString() ?? user['full_name']?.toString();
+    AppSession.userName =
+        user['name']?.toString() ?? user['full_name']?.toString();
     AppSession.userEmail = user['email']?.toString();
-    AppSession.userPhone = user['phoneNumber']?.toString() ?? user['phone']?.toString();
+    AppSession.userPhone =
+        user['phoneNumber']?.toString() ?? user['phone']?.toString();
+    AppSession.userPhotoUrl = user['photoUrl']?.toString() ??
+        user['avatar']?.toString() ??
+        user['picture']?.toString();
     AppSession.username = user['username']?.toString();
   }
 
@@ -75,12 +87,14 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> loginWithPassword({required String identifier, required String password}) async {
+  Future<bool> loginWithPassword(
+      {required String identifier, required String password}) async {
     loading = true;
     error = null;
     notifyListeners();
     try {
-      final data = await _api.auth.login(identifier: identifier, password: password);
+      final data =
+          await _api.auth.login(identifier: identifier, password: password);
       AppSession.userToken = data['token']?.toString();
       _applyUserPayloadFromAuth(data);
       if (AppSession.userToken != null) {
@@ -229,6 +243,7 @@ class AuthProvider extends ChangeNotifier {
     AppSession.userName = null;
     AppSession.userEmail = null;
     AppSession.userPhone = null;
+    AppSession.userPhotoUrl = null;
     AppSession.username = null;
     AppSession.userCity = null;
     AppSession.userWalletBalance = null;
