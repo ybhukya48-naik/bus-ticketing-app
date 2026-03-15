@@ -18,7 +18,7 @@ WHERE NOT EXISTS (
 
 WITH new_operators(name, rating) AS (
   VALUES
-    ('TSRTC', 4.4),
+    ('Transitra', 4.4),
     ('APSRTC', 4.2),
     ('VRL Travels', 4.5),
     ('Orange Travels', 4.3),
@@ -34,7 +34,7 @@ WHERE NOT EXISTS (
 
 WITH bus_seed(operator_name, bus_number, bus_type, amenities, seat_layout) AS (
   VALUES
-    ('TSRTC', 'TSRTC-2001', 'AC Seater 2+2', ARRAY['Live Tracking','Charging','Emergency SOS']::text[], '{"layout_type":"seater_2_2","decks":1,"rows":11,"columns":4}'::jsonb),
+    ('Transitra', 'Transitra-2001', 'AC Seater 2+2', ARRAY['Live Tracking','Charging','Emergency SOS']::text[], '{"layout_type":"seater_2_2","decks":1,"rows":11,"columns":4}'::jsonb),
     ('APSRTC', 'APSRTC-3401', 'Non AC Sleeper', ARRAY['Live Tracking','Reading Light']::text[], '{"layout_type":"sleeper_2_1","decks":2,"rows":8,"columns":3}'::jsonb),
     ('VRL Travels', 'VRL-8801', 'Luxury Volvo', ARRAY['Live Tracking','Blanket','Wi-Fi','Charging']::text[], '{"layout_type":"volvo_luxury","decks":1,"rows":10,"columns":4}'::jsonb),
     ('Orange Travels', 'ORANGE-1250', 'AC Sleeper 2+1', ARRAY['Live Tracking','Blanket','Water Bottle']::text[], '{"layout_type":"sleeper_2_1","decks":2,"rows":9,"columns":3}'::jsonb),
@@ -61,7 +61,7 @@ SET operator_id = EXCLUDED.operator_id,
 
 WITH schedule_seed(bus_number, source_city, destination_city, dep_offset_hours, duration_hours, fare, rating) AS (
   VALUES
-    ('TSRTC-2001', 'Hyderabad', 'Warangal', 3, 3, 499, 4.2),
+    ('Transitra-2001', 'Hyderabad', 'Warangal', 3, 3, 499, 4.2),
     ('APSRTC-3401', 'Hyderabad', 'Karimnagar', 4, 4, 459, 4.0),
     ('VRL-8801', 'Hyderabad', 'Bangalore', 6, 10, 1399, 4.6),
     ('ORANGE-1250', 'Hyderabad', 'Vijayawada', 2, 6, 799, 4.3),
@@ -98,7 +98,7 @@ WITH target_schedules AS (
   SELECT s.id AS schedule_id, s.base_fare, b.bus_type
   FROM schedules s
   JOIN buses b ON b.id = s.bus_id
-  WHERE b.bus_number IN ('TSRTC-2001', 'APSRTC-3401', 'VRL-8801', 'ORANGE-1250', 'SAT-4012', 'MSTAR-7781')
+  WHERE b.bus_number IN ('Transitra-2001', 'APSRTC-3401', 'VRL-8801', 'ORANGE-1250', 'SAT-4012', 'MSTAR-7781')
 ),
 seat_series AS (
   SELECT
