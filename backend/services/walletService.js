@@ -51,4 +51,51 @@ async function transferCredits({ userId, amount, description }) {
   }
 }
 
-module.exports = { walletBalance, walletHistory, transferCredits };
+async function addMoney({ userId, amount }) {
+  if (Number(amount) <= 0) {
+    const error = new Error('Amount should be greater than zero');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const walletResult = await client.query(
+      'SELECT * FROM wallets WHERE user_id = $1 FOR UPDATE',
+      [userId]
+    );
+    const wallet = walletResult.rows[0];
+    if (!wallet) {
+      throw Object.assign(new Error('Wallet does not exist'), {
+        statusCode: 404,
+      });
+    }
+
+    await client.query(
+      'UPDATE wallets SET balance = balance + $1, updated_at = NOW() WHERE id = $2',
+      [amount, wallet.id]
+    );
+
+    await client.query(
+      `INSERT INTO wallet_transactions (wallet_id, transaction_type, amount, description)
+       VALUES ($1, 'credit', $2, $3)`,
+      [wallet.id, amount, 'Wallet top-up']
+    );
+
+    const updated = await client.query('SELECT * FROM wallets WHERE id = $1', [
+      wallet.id,
+    ]);
+
+    await client.query('COMMIT');
+    return updated.rows[0];
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { walletBalance, walletHistory, transferCredits, addMoney };
