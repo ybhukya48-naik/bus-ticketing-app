@@ -23,11 +23,11 @@ WHERE NOT EXISTS (
 
 WITH bus_templates(operator_name, bus_number, bus_type, seat_layout, amenities) AS (
   VALUES
-    ('TSRTC', 'WGL-TSRTC-05', 'Non AC Seater 3+2', '{"layout_type":"seater_3_2","decks":1,"rows":10,"columns":5}'::jsonb, ARRAY['Live Tracking','Women Seats']::text[]),
+    ('Transitra', 'WGL-Transitra-05', 'Non AC Seater 3+2', '{"layout_type":"seater_3_2","decks":1,"rows":10,"columns":5}'::jsonb, ARRAY['Live Tracking','Women Seats']::text[]),
     ('APSRTC', 'WGL-APSRTC-06', 'AC Seater Sleeper 2+1', '{"layout_type":"seater_sleeper_mix","decks":2,"rows":10,"columns":4}'::jsonb, ARRAY['Live Tracking','Charging','Blanket']::text[]),
     ('VRL Travels', 'WGL-VRL-07', 'Multi Axle Volvo', '{"layout_type":"volvo_multi_axle","decks":1,"rows":11,"columns":4}'::jsonb, ARRAY['Wi-Fi','Charging','Water Bottle']::text[]),
     ('Morning Star Travels', 'WGL-MSTAR-08', 'Non AC Seater 2+2', '{"layout_type":"seater_2_2","decks":1,"rows":11,"columns":4}'::jsonb, ARRAY['Live Tracking','Reading Light']::text[]),
-    ('TSRTC', 'WGL-TSRTC-09', 'AC Sleeper 1+1', '{"layout_type":"sleeper_1_1","decks":2,"rows":9,"columns":2}'::jsonb, ARRAY['Live Tracking','Blanket','Charging']::text[])
+    ('Transitra', 'WGL-Transitra-09', 'AC Sleeper 1+1', '{"layout_type":"sleeper_1_1","decks":2,"rows":9,"columns":2}'::jsonb, ARRAY['Live Tracking','Blanket','Charging']::text[])
 ),
 operator_pick AS (
   SELECT lower(name) AS name_key, MIN(id::text)::uuid AS operator_id
@@ -45,11 +45,11 @@ SET bus_type = EXCLUDED.bus_type,
 
 WITH schedule_seed(bus_number, source_city, destination_city, dep_hour, duration_hours, base_fare, rating) AS (
   VALUES
-    ('WGL-TSRTC-05', 'Warangal', 'Khammam', 1, 3, 329, 4.1),
+    ('WGL-Transitra-05', 'Warangal', 'Khammam', 1, 3, 329, 4.1),
     ('WGL-APSRTC-06', 'Warangal', 'Nizamabad', 2, 4, 589, 4.2),
     ('WGL-VRL-07', 'Warangal', 'Tirupati', 4, 9, 1299, 4.5),
     ('WGL-MSTAR-08', 'Khammam', 'Warangal', 3, 3, 349, 4.0),
-    ('WGL-TSRTC-09', 'Warangal', 'Vizianagaram', 6, 10, 1449, 4.4)
+    ('WGL-Transitra-09', 'Warangal', 'Vizianagaram', 6, 10, 1449, 4.4)
 ),
 route_pick AS (
   SELECT lower(source_city) AS src, lower(destination_city) AS dst, MIN(id::text)::uuid AS route_id
@@ -80,7 +80,7 @@ WITH target AS (
   SELECT s.id AS schedule_id, s.base_fare, b.bus_type
   FROM schedules s
   JOIN buses b ON b.id = s.bus_id
-  WHERE b.bus_number IN ('WGL-TSRTC-05','WGL-APSRTC-06','WGL-VRL-07','WGL-MSTAR-08','WGL-TSRTC-09')
+  WHERE b.bus_number IN ('WGL-Transitra-05','WGL-APSRTC-06','WGL-VRL-07','WGL-MSTAR-08','WGL-Transitra-09')
 )
 INSERT INTO seats (schedule_id, seat_number, deck, row_no, column_no, fare, seat_type, status, is_booked)
 SELECT
