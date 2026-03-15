@@ -1,12 +1,16 @@
 const db = require('../config/db');
 
-async function operatorLogin(req, res) {
-  const { name } = req.body;
-  const { rows } = await db.query('SELECT id, name FROM operators WHERE name = $1 LIMIT 1', [name]);
-  if (!rows[0]) {
-    return res.status(404).json({ message: 'Operator not found' });
+async function operatorLogin(req, res, next) {
+  try {
+    const { name } = req.body;
+    const { rows } = await db.query('SELECT id, name FROM operators WHERE name = $1 LIMIT 1', [name]);
+    if (!rows[0]) {
+      return res.status(404).json({ message: 'Operator not found' });
+    }
+    return res.json({ operator: rows[0] });
+  } catch (error) {
+    next(error);
   }
-  return res.json({ operator: rows[0] });
 }
 
 async function buses(req, res, next) {
