@@ -32,9 +32,12 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final total = selected.fold<double>(0, (sum, seatNo) => sum + _seatPrice(seatNo));
-    final lower = seats.where((s) => (s['deck'] ?? 'lower') == 'lower').toList();
-    final upper = seats.where((s) => (s['deck'] ?? 'lower') == 'upper').toList();
+    final total =
+        selected.fold<double>(0, (sum, seatNo) => sum + _seatPrice(seatNo));
+    final lower =
+        seats.where((s) => (s['deck'] ?? 'lower') == 'lower').toList();
+    final upper =
+        seats.where((s) => (s['deck'] ?? 'lower') == 'upper').toList();
     final hasUpper = upper.isNotEmpty;
     final visibleSeats = activeDeck == 'upper' ? upper : lower;
 
@@ -43,85 +46,102 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : Column(
-        children: [
-          if (showBoardingPreview)
-            _BoardingPreview(
-              source: AppSession.source,
-              onClose: () => setState(() => showBoardingPreview = false),
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: _SunlightIndicator(departureDate: AppSession.journeyDate),
-          ),
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _Legend(color: Color(0xFFE8F5E9), text: 'Available'),
-                _Legend(color: Color(0xFFFFEBEE), text: 'Booked'),
-                _Legend(color: Color(0xFFFFF8E1), text: 'Female Reserved'),
-                _Legend(color: AppColors.primaryRed, text: 'Selected', textColor: Colors.white),
-              ],
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                Icon(Icons.window_outlined, size: 16),
-                SizedBox(width: 4),
-                Text('Window side seats are marked'),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: const Text('Lower Deck'),
-                  selected: activeDeck == 'lower',
-                  onSelected: (_) => setState(() => activeDeck = 'lower'),
-                ),
-                const SizedBox(width: 8),
-                if (hasUpper)
-                  ChoiceChip(
-                    label: const Text('Upper Deck'),
-                    selected: activeDeck == 'upper',
-                    onSelected: (_) => setState(() => activeDeck = 'upper'),
+                if (showBoardingPreview)
+                  _BoardingPreview(
+                    source: AppSession.source,
+                    onClose: () => setState(() => showBoardingPreview = false),
                   ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: ListView(
-              padding: const EdgeInsets.all(16),
-              children: [
-                Text(
-                  activeDeck == 'upper' ? 'Upper Deck' : 'Lower Deck',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child:
+                      _SunlightIndicator(departureDate: AppSession.journeyDate),
                 ),
-                const SizedBox(height: 10),
-                _SeatGrid(items: visibleSeats, selected: selected, onTap: _onSeatTap),
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      _Legend(color: Color(0xFF6FCF97), text: 'Available'),
+                      _Legend(color: Color(0xFFD9D9D9), text: 'Booked'),
+                      _Legend(
+                          color: Color(0xFFFFF8E1), text: 'Female Reserved'),
+                      _Legend(
+                          color: AppColors.accentGold,
+                          text: 'Selected',
+                          textColor: Colors.white),
+                    ],
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Icon(Icons.window_outlined, size: 16),
+                      SizedBox(width: 4),
+                      Text('Window side seats are marked'),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    children: [
+                      ChoiceChip(
+                        label: const Text('Lower Deck'),
+                        selected: activeDeck == 'lower',
+                        onSelected: (_) => setState(() => activeDeck = 'lower'),
+                      ),
+                      const SizedBox(width: 8),
+                      if (hasUpper)
+                        ChoiceChip(
+                          label: const Text('Upper Deck'),
+                          selected: activeDeck == 'upper',
+                          onSelected: (_) =>
+                              setState(() => activeDeck = 'upper'),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      Text(
+                        activeDeck == 'upper' ? 'Upper Deck' : 'Lower Deck',
+                        style: Theme.of(context)
+                            .textTheme
+                            .titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      const SizedBox(height: 10),
+                      _SeatGrid(
+                          items: visibleSeats,
+                          selected: selected,
+                          onTap: _onSeatTap),
+                    ],
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
-      ),
       bottomNavigationBar: Container(
         padding: const EdgeInsets.all(14),
-        decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)]),
+        decoration: const BoxDecoration(
+            color: Colors.white,
+            boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)]),
         child: Row(
           children: [
-            Expanded(child: Text('Seats: ${selected.join(', ')}\nTotal: INR ${total.toStringAsFixed(0)}')),
+            Expanded(
+                child: Text(
+                    'Seats: ${selected.join(', ')}\nTotal: INR ${total.toStringAsFixed(0)}')),
             ElevatedButton(
               onPressed: selected.isEmpty || locking
                   ? null
                   : () async {
-                      final ok = await ensureLoggedIn(context, actionLabel: 'seat booking');
+                      final ok = await ensureLoggedIn(context,
+                          actionLabel: 'seat booking');
                       if (!context.mounted) {
                         return;
                       }
@@ -137,7 +157,10 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
                       setState(() => locking = true);
                       try {
-                        await _bookingApi.lockSeats(token: token, scheduleId: scheduleId, seats: selected.toList());
+                        await _bookingApi.lockSeats(
+                            token: token,
+                            scheduleId: scheduleId,
+                            seats: selected.toList());
                         AppSession.selectedSeats = selected.toList();
                         AppSession.totalFare = total;
                         if (!context.mounted) {
@@ -149,7 +172,9 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                           return;
                         }
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Seat lock failed. Please reselect seats.')),
+                          const SnackBar(
+                              content: Text(
+                                  'Seat lock failed. Please reselect seats.')),
                         );
                       } finally {
                         if (mounted) {
@@ -201,7 +226,11 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Seat $seatNo', style: Theme.of(ctx).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text('Seat $seatNo',
+                  style: Theme.of(ctx)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800)),
               const SizedBox(height: 6),
               Text('INR $fare • ${seat['type'] ?? 'seat'}'),
               const SizedBox(height: 6),
@@ -285,7 +314,9 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
 
     final legacySeats = payload['seats'];
     if (legacySeats is List) {
-      return legacySeats.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+      return legacySeats
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
     }
     return const [];
   }
@@ -296,7 +327,8 @@ class _SeatGrid extends StatelessWidget {
   final Set<String> selected;
   final ValueChanged<Map<String, dynamic>> onTap;
 
-  const _SeatGrid({required this.items, required this.selected, required this.onTap});
+  const _SeatGrid(
+      {required this.items, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -333,7 +365,10 @@ class _SeatGrid extends StatelessWidget {
             itemCount: items.length,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: maxColumn, mainAxisSpacing: 10, crossAxisSpacing: 10),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: maxColumn,
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10),
             itemBuilder: (_, index) {
               final seat = items[index];
               final seatNo = seat['seat_number']?.toString() ?? 'S${index + 1}';
@@ -342,25 +377,27 @@ class _SeatGrid extends StatelessWidget {
               final isSelected = selected.contains(seatNo);
               final fare = seat['fare']?.toString() ?? '999';
               final isFemaleReserved = status == 'female_reserved';
-              final col = int.tryParse(seat['column_no']?.toString() ?? '') ?? 1;
+              final col =
+                  int.tryParse(seat['column_no']?.toString() ?? '') ?? 1;
               final isWindow = col == 1 || col == maxColumn;
 
               Color color;
               if (isBooked) {
-                color = const Color(0xFFFFEBEE);
+                color = const Color(0xFFD9D9D9);
               } else if (isFemaleReserved) {
                 color = const Color(0xFFFFF8E1);
               } else if (isSelected) {
-                color = AppColors.primaryRed;
+                color = AppColors.accentGold;
               } else {
-                color = const Color(0xFFE8F5E9);
+                color = const Color(0xFF6FCF97);
               }
 
               return InkWell(
                 onTap: isBooked ? null : () => onTap(seat),
                 borderRadius: BorderRadius.circular(14),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                   decoration: BoxDecoration(
                     color: color,
                     borderRadius: BorderRadius.circular(14),
@@ -372,10 +409,16 @@ class _SeatGrid extends StatelessWidget {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.event_seat, size: 16, color: isSelected ? Colors.white : Colors.black87),
+                          Icon(Icons.event_seat,
+                              size: 16,
+                              color:
+                                  isSelected ? Colors.white : Colors.black87),
                           if (isWindow) ...[
                             const SizedBox(width: 2),
-                            Icon(Icons.window_outlined, size: 12, color: isSelected ? Colors.white : Colors.black54),
+                            Icon(Icons.window_outlined,
+                                size: 12,
+                                color:
+                                    isSelected ? Colors.white : Colors.black54),
                           ],
                         ],
                       ),
@@ -383,12 +426,18 @@ class _SeatGrid extends StatelessWidget {
                       Text(
                         seatNo,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 10, color: isSelected ? Colors.white : Colors.black87, fontWeight: FontWeight.w700),
+                        style: TextStyle(
+                            fontSize: 10,
+                            color: isSelected ? Colors.white : Colors.black87,
+                            fontWeight: FontWeight.w700),
                       ),
                       Text(
                         'INR $fare',
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 9, color: isSelected ? Colors.white : Colors.black87, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                            fontSize: 9,
+                            color: isSelected ? Colors.white : Colors.black87,
+                            fontWeight: FontWeight.w600),
                       ),
                     ],
                   ),
@@ -407,13 +456,18 @@ class _Legend extends StatelessWidget {
   final String text;
   final Color textColor;
 
-  const _Legend({required this.color, required this.text, this.textColor = Colors.black});
+  const _Legend(
+      {required this.color, required this.text, this.textColor = Colors.black});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
+        Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+                color: color, borderRadius: BorderRadius.circular(3))),
         const SizedBox(width: 6),
         Text(text, style: TextStyle(color: textColor)),
       ],
@@ -441,7 +495,9 @@ class _SunlightIndicator extends StatelessWidget {
         children: [
           const Icon(Icons.wb_sunny_outlined, size: 18),
           const SizedBox(width: 8),
-          Expanded(child: Text('Sunlight likely on $sunnySide side during this journey ($departureDate).')),
+          Expanded(
+              child: Text(
+                  'Sunlight likely on $sunnySide side during this journey ($departureDate).')),
         ],
       ),
     );
@@ -468,8 +524,10 @@ class _BoardingPreview extends StatelessWidget {
           children: [
             const Icon(Icons.map_outlined),
             const SizedBox(width: 8),
-            Expanded(child: Text('Boarding preview: $source main boarding zone')),
-            IconButton(onPressed: onClose, icon: const Icon(Icons.keyboard_arrow_up)),
+            Expanded(
+                child: Text('Boarding preview: $source main boarding zone')),
+            IconButton(
+                onPressed: onClose, icon: const Icon(Icons.keyboard_arrow_up)),
           ],
         ),
       ),
