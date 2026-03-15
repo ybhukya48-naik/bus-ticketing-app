@@ -19,6 +19,10 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok', service: 'bussapp-backend' });
 });
 
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', service: 'bussapp-backend' });
+});
+
 // Root route: helpful status for browsers and load balancers
 app.get('/', (_req, res) => {
   res.json({ status: 'ok', service: 'bussapp-backend', message: 'TSRTC backend running' });
