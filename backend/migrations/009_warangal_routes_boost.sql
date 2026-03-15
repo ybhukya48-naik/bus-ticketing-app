@@ -18,7 +18,7 @@ WHERE NOT EXISTS (
 
 WITH bus_templates(operator_name, bus_number, bus_type, seat_layout, amenities) AS (
   VALUES
-    ('TSRTC', 'WGL-TSRTC-01', 'AC Seater 2+2', '{"layout_type":"seater_2_2","decks":1,"rows":11,"columns":4}'::jsonb, ARRAY['Live Tracking','Charging','Women Seats']::text[]),
+    ('Transitra', 'WGL-Transitra-01', 'AC Seater 2+2', '{"layout_type":"seater_2_2","decks":1,"rows":11,"columns":4}'::jsonb, ARRAY['Live Tracking','Charging','Women Seats']::text[]),
     ('APSRTC', 'WGL-APSRTC-02', 'AC Sleeper 2+1', '{"layout_type":"sleeper_2_1","decks":2,"rows":9,"columns":3}'::jsonb, ARRAY['Live Tracking','Blanket','Charging']::text[]),
     ('VRL Travels', 'WGL-VRL-03', 'Luxury Volvo', '{"layout_type":"volvo_luxury","decks":1,"rows":10,"columns":4}'::jsonb, ARRAY['Live Tracking','Wi-Fi','Charging']::text[]),
     ('Morning Star Travels', 'WGL-MSTAR-04', 'Non AC Sleeper', '{"layout_type":"sleeper_2_1","decks":2,"rows":8,"columns":3}'::jsonb, ARRAY['Live Tracking','Reading Light']::text[])
@@ -39,8 +39,8 @@ SET bus_type = EXCLUDED.bus_type,
 
 WITH schedule_seed(bus_number, source_city, destination_city, dep_hour, duration_hours, base_fare, rating) AS (
   VALUES
-    ('WGL-TSRTC-01', 'Warangal', 'Hyderabad', 2, 3, 449, 4.3),
-    ('WGL-TSRTC-01', 'Hyderabad', 'Warangal', 6, 3, 449, 4.2),
+    ('WGL-Transitra-01', 'Warangal', 'Hyderabad', 2, 3, 449, 4.3),
+    ('WGL-Transitra-01', 'Hyderabad', 'Warangal', 6, 3, 449, 4.2),
     ('WGL-APSRTC-02', 'Warangal', 'Vijayawada', 4, 5, 699, 4.2),
     ('WGL-VRL-03', 'Warangal', 'Bangalore', 7, 11, 1399, 4.5),
     ('WGL-MSTAR-04', 'Warangal', 'Karimnagar', 3, 2, 349, 4.1)
@@ -73,7 +73,7 @@ WITH target AS (
   SELECT s.id AS schedule_id, s.base_fare, b.bus_type
   FROM schedules s
   JOIN buses b ON b.id = s.bus_id
-  WHERE b.bus_number IN ('WGL-TSRTC-01','WGL-APSRTC-02','WGL-VRL-03','WGL-MSTAR-04')
+  WHERE b.bus_number IN ('WGL-Transitra-01','WGL-APSRTC-02','WGL-VRL-03','WGL-MSTAR-04')
 )
 INSERT INTO seats (schedule_id, seat_number, deck, row_no, column_no, fare, seat_type, status, is_booked)
 SELECT
@@ -94,7 +94,7 @@ WITH selected_schedules AS (
   FROM schedules s
   JOIN routes r ON r.id = s.route_id
   JOIN buses b ON b.id = s.bus_id
-  WHERE b.bus_number IN ('WGL-TSRTC-01','WGL-APSRTC-02','WGL-VRL-03','WGL-MSTAR-04')
+  WHERE b.bus_number IN ('WGL-Transitra-01','WGL-APSRTC-02','WGL-VRL-03','WGL-MSTAR-04')
 ),
 stops AS (
   SELECT
