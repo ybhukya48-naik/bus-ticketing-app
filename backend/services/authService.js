@@ -49,9 +49,10 @@ async function registerUser(payload) {
   const password = payload.password;
   const name = payload.name?.trim();
   const username = payload.username?.trim();
+  const phone = (payload.phoneNumber || payload.phone || '').trim();
 
-  if (!email || !password || !name) {
-    const error = new Error('Name, email and password are required');
+  if (!email || !password || !name || !phone) {
+    const error = new Error('Name, email, password and mobile number are required');
     error.statusCode = 400;
     throw error;
   }
@@ -67,7 +68,7 @@ async function registerUser(payload) {
   const user = await createPasswordUser({
     username: username || email.split('@')[0],
     passwordHash,
-    phone: payload.phoneNumber || payload.phone,
+    phone,
     email,
     name,
   });
@@ -153,9 +154,10 @@ async function verifyUserOtp(phoneNumber, otp) {
 async function registerWithPassword(payload) {
   const username = payload.username?.trim();
   const password = payload.password;
+  const phone = (payload.phoneNumber || payload.phone || '').trim();
 
-  if (!username || !password || password.length < 6) {
-    const error = new Error('Username and password (min 6 chars) are required');
+  if (!username || !password || password.length < 6 || !phone) {
+    const error = new Error('Username, mobile number and password (min 6 chars) are required');
     error.statusCode = 400;
     throw error;
   }
@@ -171,7 +173,7 @@ async function registerWithPassword(payload) {
   const user = await createPasswordUser({
     username,
     passwordHash,
-    phone: payload.phoneNumber || payload.phone,
+    phone,
     email: payload.email,
     name: payload.name,
   });
