@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 
 import '../core/services/app_session.dart';
 import '../services/api_service.dart';
@@ -61,6 +62,8 @@ class BookingProvider extends ChangeNotifier {
     final token = AppSession.userToken;
     final bookingId = AppSession.bookingId;
     if (token == null || bookingId == null) {
+      error = 'Please login and complete booking before payment';
+      notifyListeners();
       return false;
     }
 
@@ -85,8 +88,16 @@ class BookingProvider extends ChangeNotifier {
         providerPaymentId: 'pay_demo_${DateTime.now().millisecondsSinceEpoch}',
       );
       return true;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is Map && data['message'] != null) {
+        error = data['message'].toString();
+      } else {
+        error = e.message ?? 'Payment failed';
+      }
+      return false;
     } catch (_) {
-      error = 'Payment failed';
+      error = 'Payment failed. Please retry';
       return false;
     } finally {
       loading = false;
