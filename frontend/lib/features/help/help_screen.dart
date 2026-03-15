@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/services/app_session.dart';
 import '../../core/services/booking_api_service.dart';
@@ -28,7 +29,8 @@ class _HelpScreenState extends State<HelpScreen> {
       appBar: AppBar(
         title: const Text('Help'),
         actions: [
-          IconButton(onPressed: _loadRecentTrips, icon: const Icon(Icons.refresh)),
+          IconButton(
+              onPressed: _loadRecentTrips, icon: const Icon(Icons.refresh)),
         ],
       ),
       body: ListView(
@@ -36,9 +38,30 @@ class _HelpScreenState extends State<HelpScreen> {
         children: [
           Row(
             children: [
-              Text('Need help with this trip?', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text('Need help with this trip?',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800)),
               const Spacer(),
-              TextButton(onPressed: () {}, child: const Text('View all')),
+              TextButton(
+                onPressed: _recentTrips.isEmpty
+                    ? null
+                    : () => context.push(
+                          '/account-section',
+                          extra: {
+                            'title': 'Recent Trips',
+                            'subtitle': 'Support context',
+                            'description':
+                                'These are your latest trips used for support requests.',
+                            'items': _recentTrips
+                                .map((trip) =>
+                                    '${trip['source_city']} -> ${trip['destination_city']} (${trip['status']})')
+                                .toList(),
+                          },
+                        ),
+                child: const Text('View all'),
+              ),
             ],
           ),
           if (_recentTrips.isEmpty)
@@ -53,8 +76,10 @@ class _HelpScreenState extends State<HelpScreen> {
               return Card(
                 child: ListTile(
                   leading: const Icon(Icons.directions_bus_outlined),
-                  title: Text('${trip['source_city']} -> ${trip['destination_city']}'),
-                  subtitle: Text('${trip['departure_time']} • ${trip['status']}'),
+                  title: Text(
+                      '${trip['source_city']} -> ${trip['destination_city']}'),
+                  subtitle:
+                      Text('${trip['departure_time']} • ${trip['status']}'),
                   trailing: const Icon(Icons.chevron_right),
                 ),
               );
@@ -62,9 +87,30 @@ class _HelpScreenState extends State<HelpScreen> {
           const SizedBox(height: 14),
           Row(
             children: [
-              Text('Recent issues', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+              Text('Recent issues',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800)),
               const Spacer(),
-              TextButton(onPressed: () {}, child: const Text('View all')),
+              TextButton(
+                onPressed: issues.isEmpty
+                    ? null
+                    : () => context.push(
+                          '/account-section',
+                          extra: {
+                            'title': 'Recent Issues',
+                            'subtitle': 'Support history',
+                            'description':
+                                'Track your previously reported issues here.',
+                            'items': issues
+                                .map((issue) =>
+                                    '${issue['title']}: ${issue['detail']}')
+                                .toList(),
+                          },
+                        ),
+                child: const Text('View all'),
+              ),
             ],
           ),
           if (issues.isEmpty)
@@ -75,17 +121,21 @@ class _HelpScreenState extends State<HelpScreen> {
             )
           else
             ...issues.take(5).map(
-              (issue) => Card(
-                child: ListTile(
-                  leading: const Icon(Icons.report_problem_outlined),
-                  title: Text(issue['title'] ?? 'Issue'),
-                  subtitle: Text(issue['detail'] ?? ''),
-                  trailing: const Icon(Icons.chevron_right),
+                  (issue) => Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.report_problem_outlined),
+                      title: Text(issue['title'] ?? 'Issue'),
+                      subtitle: Text(issue['detail'] ?? ''),
+                      trailing: const Icon(Icons.chevron_right),
+                    ),
+                  ),
                 ),
-              ),
-            ),
           const SizedBox(height: 12),
-          Text('FAQ', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+          Text('FAQ',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w800)),
           const SizedBox(height: 10),
           GridView.count(
             crossAxisCount: 2,
@@ -94,11 +144,23 @@ class _HelpScreenState extends State<HelpScreen> {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             childAspectRatio: 1.5,
-            children: const [
-              _FaqCard(title: 'Bus FAQ', icon: Icons.directions_bus),
-              _FaqCard(title: 'Train FAQ', icon: Icons.train_outlined),
-              _FaqCard(title: 'Hotels FAQ', icon: Icons.hotel_outlined),
-              _FaqCard(title: 'Metro FAQ', icon: Icons.tram_outlined),
+            children: [
+              _FaqCard(
+                  title: 'Bus FAQ',
+                  icon: Icons.directions_bus,
+                  onTap: () => _openTopic('Bus FAQ')),
+              _FaqCard(
+                  title: 'Train FAQ',
+                  icon: Icons.train_outlined,
+                  onTap: () => _openTopic('Train FAQ')),
+              _FaqCard(
+                  title: 'Hotels FAQ',
+                  icon: Icons.hotel_outlined,
+                  onTap: () => _openTopic('Hotels FAQ')),
+              _FaqCard(
+                  title: 'Metro FAQ',
+                  icon: Icons.tram_outlined,
+                  onTap: () => _openTopic('Metro FAQ')),
             ],
           ),
           const SizedBox(height: 16),
@@ -145,6 +207,18 @@ class _HelpScreenState extends State<HelpScreen> {
       setState(() => _recentTrips = const []);
     }
   }
+
+  void _openTopic(String title) {
+    context.push(
+      '/account-section',
+      extra: {
+        'title': title,
+        'subtitle': 'Knowledge base',
+        'description':
+            'This section contains common support guidance for $title.',
+      },
+    );
+  }
 }
 
 class _EmptySupportState extends StatelessWidget {
@@ -152,7 +226,8 @@ class _EmptySupportState extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const _EmptySupportState({required this.icon, required this.title, required this.subtitle});
+  const _EmptySupportState(
+      {required this.icon, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +242,9 @@ class _EmptySupportState extends StatelessWidget {
         children: [
           Icon(icon, size: 54, color: const Color(0xFF6D7890)),
           const SizedBox(height: 8),
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+          Text(title,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
           const SizedBox(height: 4),
           Text(subtitle, textAlign: TextAlign.center),
         ],
@@ -179,14 +256,16 @@ class _EmptySupportState extends StatelessWidget {
 class _FaqCard extends StatelessWidget {
   final String title;
   final IconData icon;
+  final VoidCallback onTap;
 
-  const _FaqCard({required this.title, required this.icon});
+  const _FaqCard(
+      {required this.title, required this.icon, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return Card(
       child: InkWell(
-        onTap: () {},
+        onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -195,7 +274,9 @@ class _FaqCard extends StatelessWidget {
             children: [
               Icon(icon),
               const SizedBox(height: 6),
-              Text(title, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w600)),
+              Text(title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontWeight: FontWeight.w600)),
             ],
           ),
         ),
