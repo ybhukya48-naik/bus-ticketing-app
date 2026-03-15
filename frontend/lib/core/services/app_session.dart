@@ -4,6 +4,7 @@ class AppSession {
   static String? userName;
   static String? userEmail;
   static String? userPhone;
+  static String? userPhotoUrl;
   static String? username;
   static String? userCity;
   static double? userWalletBalance;
@@ -41,7 +42,9 @@ class AppSession {
     }
 
     recentRoutes.removeWhere(
-      (item) => (item['source'] ?? '').toLowerCase() == src.toLowerCase() && (item['destination'] ?? '').toLowerCase() == dst.toLowerCase(),
+      (item) =>
+          (item['source'] ?? '').toLowerCase() == src.toLowerCase() &&
+          (item['destination'] ?? '').toLowerCase() == dst.toLowerCase(),
     );
     recentRoutes.insert(0, {'source': src, 'destination': dst});
     if (recentRoutes.length > 3) {
