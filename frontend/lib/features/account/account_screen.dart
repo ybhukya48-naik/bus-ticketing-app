@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../core/services/booking_api_service.dart';
+import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
+import '../../core/services/mobility_hub_api_service.dart';
 import '../../core/widgets/auth_gate.dart';
 import '../../providers/auth_provider.dart';
 
@@ -15,162 +16,153 @@ class AccountScreen extends StatefulWidget {
 }
 
 class _AccountScreenState extends State<AccountScreen> {
-  final _feedbackController = TextEditingController();
-  final _bookingApi = BookingApiService();
-
-  String? _lastToken;
-  bool _loadingMeta = false;
-  int _totalBookings = 0;
-  int _upcomingTrips = 0;
-  int _cancelledTrips = 0;
-  final int _notificationCount = 3;
+  final MobilityHubApiService _hubService = MobilityHubApiService();
+  Map<String, dynamic> _stats = const {
+    'tripsCompleted': 0,
+    'distanceTravelledKm': 0,
+    'rewardsEarned': 0,
+  };
 
   @override
   void initState() {
     super.initState();
-    _refreshMeta();
+    _loadStats();
   }
 
-  @override
-  void dispose() {
-    _feedbackController.dispose();
-    super.dispose();
+  Future<void> _loadStats() async {
+    final token = AppSession.userToken;
+    if (token == null) {
+      return;
+    }
+    try {
+      final stats = await _hubService.profileStats(token);
+      if (!mounted) {
+        return;
+      }
+      setState(() => _stats = stats);
+    } catch (_) {
+      // Keep fallback values if API is not available.
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     context.watch<AuthProvider>();
 
-    final token = AppSession.userToken;
-    if (token != _lastToken) {
-      _lastToken = token;
-      WidgetsBinding.instance.addPostFrameCallback((_) => _refreshMeta());
-    }
-
+    final loggedIn = AppSession.userToken != null;
     final name = AppSession.userName ?? 'Guest Traveler';
-    final phone = AppSession.userPhone ?? (AppSession.userToken == null ? 'Login to sync profile' : 'Phone not added');
-    final email = AppSession.userEmail;
-    final city = AppSession.userCity ?? AppSession.source;
-    final wallet = AppSession.userWalletBalance?.toStringAsFixed(0) ?? '0';
+    final email = AppSession.userEmail ?? 'Login to sync profile';
+    final phone = AppSession.userPhone ?? 'Phone not added';
+    final avatar = AppSession.userPhotoUrl;
 
-    final primaryOptions = [
-      _AccountOption('Current city', city, Icons.location_city_outlined),
-      _AccountOption('Cancel booking', '$_upcomingTrips active trips • $_cancelledTrips cancelled', Icons.event_busy_outlined),
-      _AccountOption('Refer friend', 'Share code and earn AppCash', Icons.card_giftcard_outlined),
-      _AccountOption('Notifications', '$_notificationCount updates', Icons.notifications_outlined),
-    ];
-
-    final extra = [
-      _AccountOption('News & Blog', 'Travel trends, route alerts, and updates', Icons.newspaper_outlined),
-      _AccountOption('Contests', 'Monthly offers and AppCash rewards', Icons.emoji_events_outlined),
-      _AccountOption('Feedback', 'Tell us your app and journey experience', Icons.rate_review_outlined),
-      _AccountOption('FAQs', 'Booking, cancellation, wallet, and refunds', Icons.quiz_outlined),
-      _AccountOption('Terms', 'Fare rules, cancellation windows, liabilities', Icons.description_outlined),
-      _AccountOption('Privacy', 'How your profile and booking data is used', Icons.privacy_tip_outlined),
-      _AccountOption('About', 'BussApp travel and operator network details', Icons.info_outline),
-      _AccountOption('Contact', 'Support channels for urgent help', Icons.support_agent_outlined),
+    final menuItems = [
+      _MenuItem('My Bookings', 'View tickets and history',
+          Icons.confirmation_num_outlined, () => context.push('/bookings')),
+      _MenuItem('Travel Wallet', 'Recharge, cashback, refunds',
+          Icons.account_balance_wallet_outlined, () => context.push('/wallet')),
+      _MenuItem('Parcel Bookings', 'Manage parcel shipments',
+          Icons.inventory_2_outlined, () => context.push('/parcel')),
+      _MenuItem(
+          'Rewards & Offers',
+          'Earn and redeem benefits',
+          Icons.card_giftcard_outlined,
+          () => _openInfo(context, 'Rewards & Offers')),
+      _MenuItem('Saved Routes', 'Quick city combinations', Icons.route_outlined,
+          () => _openInfo(context, 'Saved Routes')),
+      _MenuItem('Help & Support', 'Contact Transitra support',
+          Icons.support_agent_outlined, () => context.push('/help')),
+      _MenuItem('Settings', 'Preferences and security', Icons.settings_outlined,
+          () => _openInfo(context, 'Settings')),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Account')),
+      appBar: AppBar(title: const Text('Profile')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Card(
-            color: const Color(0xFFE9F5EE),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  const Icon(Icons.account_balance_wallet_outlined),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      AppSession.userToken == null
-                          ? 'Login to unlock AppCash and trip-based rewards'
-                          : 'AppCash: INR $wallet • Bookings: $_totalBookings',
-                    ),
-                  ),
-                ],
-              ),
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.circular(18),
             ),
-          ),
-          Card(
-            child: ListTile(
-              leading: const CircleAvatar(child: Icon(Icons.person)),
-              title: Text(name),
-              subtitle: Text([phone, if (email != null && email.isNotEmpty) email, if (city.isNotEmpty) city].join('\n')),
-              isThreeLine: true,
-              onTap: () {
-                if (AppSession.userToken == null) {
-                  context.push('/login');
-                }
-              },
-            ),
-          ),
-          if (_loadingMeta) const Padding(padding: EdgeInsets.symmetric(vertical: 6), child: LinearProgressIndicator()),
-          const SizedBox(height: 10),
-          ...primaryOptions.map(
-            (item) => Card(
-              child: ListTile(
-                leading: Icon(item.icon),
-                title: Text(item.title),
-                subtitle: Text(item.subtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _handlePrimaryAction(item.title),
-              ),
-            ),
-          ),
-          if (AppSession.savedPassengers.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text('Saved Passengers', style: TextStyle(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 8),
-                    ...AppSession.savedPassengers.map((saved) {
-                      final pName = saved['name']?.toString() ?? saved['fullName']?.toString() ?? 'Passenger';
-                      final pAge = saved['age']?.toString() ?? '-';
-                      final pGender = saved['gender']?.toString() ?? '-';
-                      return ListTile(
-                        contentPadding: EdgeInsets.zero,
-                        title: Text(pName),
-                        subtitle: Text('Age: $pAge • Gender: $pGender'),
-                        leading: const Icon(Icons.badge_outlined),
-                      );
-                    }),
-                  ],
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: Colors.white24,
+                  backgroundImage: avatar != null && avatar.isNotEmpty
+                      ? NetworkImage(avatar)
+                      : null,
+                  child: avatar == null || avatar.isEmpty
+                      ? const Icon(Icons.person_outline,
+                          color: Colors.white, size: 32)
+                      : null,
                 ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 8),
-          ...extra.map(
-            (item) => Card(
-              child: ListTile(
-                leading: Icon(item.icon),
-                title: Text(item.title),
-                subtitle: Text(item.subtitle),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => _handleSecondaryAction(item.title),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(name,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 4),
+                      Text(email,
+                          style: const TextStyle(color: Color(0xE6FFFFFF))),
+                      Text(phone,
+                          style: const TextStyle(color: Color(0xE6FFFFFF))),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 12),
-          if (AppSession.userToken == null)
+          _StatGrid(stats: _stats),
+          const SizedBox(height: 12),
+          ...menuItems.map(
+            (item) => Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: const Color(0xFFE5F2EC),
+                  child: Icon(item.icon, color: AppColors.primaryGreen),
+                ),
+                title: Text(item.title,
+                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                subtitle: Text(item.subtitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  if (!loggedIn &&
+                      (item.title == 'My Bookings' ||
+                          item.title == 'Travel Wallet' ||
+                          item.title == 'Parcel Bookings')) {
+                    final ok = await ensureLoggedIn(context,
+                        actionLabel: item.title.toLowerCase());
+                    if (!context.mounted || !ok) {
+                      return;
+                    }
+                  }
+                  item.onTap();
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (!loggedIn)
             ElevatedButton(
-              onPressed: () => context.push('/login'),
-              child: const Text('Login / Sign Up'),
-            )
+                onPressed: () => context.push('/login'),
+                child: const Text('Login / Sign Up'))
           else
             ElevatedButton(
               onPressed: () async {
                 await context.read<AuthProvider>().logout();
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Logged out. Redirected to Home.')));
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                      content: Text('Logged out successfully.')));
                 }
               },
               child: const Text('Logout'),
@@ -180,183 +172,87 @@ class _AccountScreenState extends State<AccountScreen> {
     );
   }
 
-  Future<void> _refreshMeta() async {
-    final token = AppSession.userToken;
-    if (token == null) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _loadingMeta = false;
-        _totalBookings = 0;
-        _upcomingTrips = 0;
-        _cancelledTrips = 0;
-      });
-      return;
-    }
+  void _openInfo(BuildContext context, String title) {
+    final description = {
+      'Rewards & Offers':
+          'Collect rewards from every ride, festival campaigns, and wallet promotions.',
+      'Saved Routes':
+          'Pin your favorite routes for one-tap search and quick booking.',
+      'Settings':
+          'Manage notification preferences, language, and account privacy controls.',
+    }[title];
 
-    setState(() => _loadingMeta = true);
-    try {
-      final bookings = await _bookingApi.userBookings(token);
-      final now = DateTime.now();
-      var upcoming = 0;
-      var cancelled = 0;
-
-      for (final raw in bookings) {
-        final booking = Map<String, dynamic>.from(raw as Map);
-        final status = (booking['status']?.toString() ?? '').toLowerCase();
-        final departure = DateTime.tryParse(booking['departure_time']?.toString() ?? '');
-        if (status == 'cancelled') {
-          cancelled++;
-          continue;
-        }
-        if (status == 'confirmed' || status == 'payment_pending') {
-          if (departure == null || departure.isAfter(now)) {
-            upcoming++;
-          }
-        }
-      }
-
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _totalBookings = bookings.length;
-        _upcomingTrips = upcoming;
-        _cancelledTrips = cancelled;
-      });
-    } catch (_) {
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        _totalBookings = 0;
-        _upcomingTrips = 0;
-        _cancelledTrips = 0;
-      });
-    } finally {
-      if (mounted) {
-        setState(() => _loadingMeta = false);
-      }
-    }
-  }
-
-  Future<void> _handlePrimaryAction(String action) async {
-    if (action == 'Current city') {
-      await context.push('/city-search?field=source');
-      if (!mounted) {
-        return;
-      }
-      setState(() {
-        AppSession.userCity = AppSession.source;
-      });
-      return;
-    }
-
-    if (action == 'Cancel booking') {
-      final ok = await ensureLoggedIn(context, actionLabel: 'booking management');
-      if (!ok || !mounted) {
-        return;
-      }
-      context.push('/bookings');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Open the Cancelled tab to review cancelled tickets.')),
-      );
-      return;
-    }
-
-    if (action == 'Refer friend') {
-      final seed = (AppSession.username ?? AppSession.userName ?? 'TRIPUSER').toUpperCase().replaceAll(' ', '');
-      final code = seed.length > 8 ? seed.substring(0, 8) : seed;
-      await context.push(
-        '/account-section',
-        extra: {
-          'title': 'Refer friend',
-          'subtitle': 'Share with your contacts',
-          'description': 'Invite friends and both of you get AppCash on first confirmed booking.',
-          'items': ['Referral code: $code', 'Share to WhatsApp', 'Share to SMS', 'Share copy link'],
-        },
-      );
-      return;
-    }
-
-    if (action == 'Notifications') {
-      await context.push(
-        '/account-section',
-        extra: {
-          'title': 'Notifications',
-          'subtitle': 'Latest updates',
-          'description': 'Trip reminders, fare alerts, and wallet updates.',
-          'items': [
-            'Fare drop alert: Warangal -> Hyderabad now starts at INR 449',
-            'Trip reminder: Boarding starts 30 mins before departure',
-            'Cashback credited: INR 20 AppCash added after your last booking',
-          ],
-        },
-      );
-    }
-  }
-
-  Future<void> _handleSecondaryAction(String action) async {
-    if (action == 'Feedback') {
-      _feedbackController.clear();
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Share Feedback'),
-          content: TextField(
-            controller: _feedbackController,
-            maxLines: 4,
-            decoration: const InputDecoration(hintText: 'Tell us what we can improve'),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.of(ctx).pop(), child: const Text('Cancel')),
-            ElevatedButton(
-              onPressed: () {
-                final text = _feedbackController.text.trim();
-                Navigator.of(ctx).pop();
-                AppSession.addRecentIssue('Feedback', text.isEmpty ? 'General feedback submitted' : text);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Thanks. Your feedback has been recorded.')),
-                );
-              },
-              child: const Text('Submit'),
-            ),
-          ],
-        ),
-      );
-      return;
-    }
-
-    final content = {
-      'News & Blog': 'Daily travel updates, route alerts, and seasonal deals from operators.',
-      'Contests': 'Join monthly booking contests and win bonus AppCash.',
-      'FAQs': 'Find quick answers about booking, cancellation, refunds, and seat selection.',
-      'Terms': 'Standard booking terms, cancellation windows, and customer obligations.',
-      'Privacy': 'How profile, booking, and payment metadata is handled and protected.',
-      'About': 'BussApp helps users compare operators and book intercity travel quickly.',
-      'Contact': 'Support: support@bussapp.local | +91 90000 00000',
-    }[action];
-
-    if (content == null) {
-      return;
-    }
-
-    await context.push(
+    context.push(
       '/account-section',
       extra: {
-        'title': action,
+        'title': title,
         'subtitle': 'Details',
-        'description': content,
+        'description': description ?? '',
       },
     );
   }
 }
 
-class _AccountOption {
+class _StatGrid extends StatelessWidget {
+  final Map<String, dynamic> stats;
+
+  const _StatGrid({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final trips = (stats['tripsCompleted'] as num?)?.toInt() ?? 0;
+    final distance = (stats['distanceTravelledKm'] as num?)?.toDouble() ?? 0;
+    final rewards = (stats['rewardsEarned'] as num?)?.toDouble() ?? 0;
+
+    final cards = [
+      ('Trips Completed', '$trips', Icons.directions_bus_outlined),
+      (
+        'Distance Travelled',
+        '${distance.toStringAsFixed(0)} km',
+        Icons.timeline_outlined
+      ),
+      (
+        'Rewards Earned',
+        'INR ${rewards.toStringAsFixed(0)}',
+        Icons.stars_outlined
+      ),
+    ];
+
+    return Row(
+      children: cards
+          .map(
+            (item) => Expanded(
+              child: Card(
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                  child: Column(
+                    children: [
+                      Icon(item.$3, color: AppColors.highlightTeal),
+                      const SizedBox(height: 6),
+                      Text(item.$2,
+                          style: const TextStyle(fontWeight: FontWeight.w900)),
+                      const SizedBox(height: 2),
+                      Text(item.$1,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                              fontSize: 12, color: AppColors.textSecondary)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+class _MenuItem {
   final String title;
   final String subtitle;
   final IconData icon;
+  final VoidCallback onTap;
 
-  const _AccountOption(this.title, this.subtitle, this.icon);
+  const _MenuItem(this.title, this.subtitle, this.icon, this.onTap);
 }
