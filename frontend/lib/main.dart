@@ -24,6 +24,7 @@ import 'features/city_search/city_search_screen.dart';
 import 'features/confirmation/booking_confirmation_screen.dart';
 import 'features/help/help_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/parcel/parcel_screen.dart';
 import 'features/passenger/passenger_details_screen.dart';
 import 'features/payment/payment_screen.dart';
 import 'features/seat_selection/seat_selection_screen.dart';
@@ -50,45 +51,102 @@ class BussApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = ApiService();
 
-    final pageBuilder = (GoRouterState state, Widget child) => CustomTransitionPage<void>(
-      key: state.pageKey,
-      child: child,
-      transitionsBuilder: (context, animation, secondaryAnimation, c) {
-        final offsetTween = Tween<Offset>(begin: const Offset(0.05, 0), end: Offset.zero);
-        return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(position: animation.drive(offsetTween), child: c),
+    final pageBuilder = (GoRouterState state, Widget child) =>
+        CustomTransitionPage<void>(
+          key: state.pageKey,
+          child: child,
+          transitionsBuilder: (context, animation, secondaryAnimation, c) {
+            final offsetTween =
+                Tween<Offset>(begin: const Offset(0.05, 0), end: Offset.zero);
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                  position: animation.drive(offsetTween), child: c),
+            );
+          },
         );
-      },
-    );
 
     final router = GoRouter(
       initialLocation: '/splash',
       routes: [
-        GoRoute(path: '/splash', pageBuilder: (_, state) => pageBuilder(state, const SplashScreen())),
-        GoRoute(path: '/login', pageBuilder: (_, state) => pageBuilder(state, const LoginScreen())),
-        GoRoute(path: '/home', pageBuilder: (_, state) => pageBuilder(state, const HomeShell())),
+        GoRoute(
+            path: '/splash',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const SplashScreen())),
+        GoRoute(
+            path: '/login',
+            pageBuilder: (_, state) => pageBuilder(state, const LoginScreen())),
+        GoRoute(
+            path: '/home',
+            pageBuilder: (_, state) => pageBuilder(state, const HomeShell())),
         GoRoute(
           path: '/city-search',
-          pageBuilder: (_, state) => pageBuilder(state, CitySearchScreen(field: state.uri.queryParameters['field'] ?? 'source')),
+          pageBuilder: (_, state) => pageBuilder(
+              state,
+              CitySearchScreen(
+                  field: state.uri.queryParameters['field'] ?? 'source')),
         ),
-        GoRoute(path: '/bus-list', pageBuilder: (_, state) => pageBuilder(state, const BusListScreen())),
-        GoRoute(path: '/search-results', pageBuilder: (_, state) => pageBuilder(state, const BusListScreen())),
-        GoRoute(path: '/bus-details', pageBuilder: (_, state) => pageBuilder(state, const BusDetailsScreen())),
-        GoRoute(path: '/seat-selection', pageBuilder: (_, state) => pageBuilder(state, const SeatSelectionScreen())),
-        GoRoute(path: '/boarding-selection', pageBuilder: (_, state) => pageBuilder(state, const BoardingPointSelectionScreen())),
-        GoRoute(path: '/passenger-details', pageBuilder: (_, state) => pageBuilder(state, const PassengerDetailsScreen())),
-        GoRoute(path: '/payment', pageBuilder: (_, state) => pageBuilder(state, const PaymentScreen())),
-        GoRoute(path: '/booking-confirmation', pageBuilder: (_, state) => pageBuilder(state, const BookingConfirmationScreen())),
-        GoRoute(path: '/confirmation', pageBuilder: (_, state) => pageBuilder(state, const BookingConfirmationScreen())),
-        GoRoute(path: '/bookings', pageBuilder: (_, state) => pageBuilder(state, const BookingsScreen())),
-        GoRoute(path: '/wallet', pageBuilder: (_, state) => pageBuilder(state, const WalletScreen())),
-        GoRoute(path: '/help', pageBuilder: (_, state) => pageBuilder(state, const HelpScreen())),
-        GoRoute(path: '/account', pageBuilder: (_, state) => pageBuilder(state, const AccountScreen())),
+        GoRoute(
+            path: '/bus-list',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BusListScreen())),
+        GoRoute(
+            path: '/search-results',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BusListScreen())),
+        GoRoute(
+            path: '/bus-details',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BusDetailsScreen())),
+        GoRoute(
+            path: '/seat-selection',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const SeatSelectionScreen())),
+        GoRoute(
+            path: '/boarding-selection',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BoardingPointSelectionScreen())),
+        GoRoute(
+            path: '/passenger-details',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const PassengerDetailsScreen())),
+        GoRoute(
+            path: '/payment',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const PaymentScreen())),
+        GoRoute(
+            path: '/booking-confirmation',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BookingConfirmationScreen())),
+        GoRoute(
+            path: '/confirmation',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BookingConfirmationScreen())),
+        GoRoute(
+            path: '/bookings',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BookingsScreen())),
+        GoRoute(
+            path: '/wallet',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const WalletScreen())),
+        GoRoute(
+            path: '/parcel',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const ParcelScreen())),
+        GoRoute(
+            path: '/help',
+            pageBuilder: (_, state) => pageBuilder(state, const HelpScreen())),
+        GoRoute(
+            path: '/account',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const AccountScreen())),
         GoRoute(
           path: '/account-section',
           pageBuilder: (_, state) {
-            final extra = state.extra is Map ? Map<String, dynamic>.from(state.extra as Map) : const <String, dynamic>{};
+            final extra = state.extra is Map
+                ? Map<String, dynamic>.from(state.extra as Map)
+                : const <String, dynamic>{};
             return pageBuilder(
               state,
               AccountSectionScreen(
@@ -100,10 +158,14 @@ class BussApp extends StatelessWidget {
             );
           },
         ),
-        GoRoute(path: '/tracking', pageBuilder: (_, state) => pageBuilder(state, const BusTrackingScreen())),
+        GoRoute(
+            path: '/tracking',
+            pageBuilder: (_, state) =>
+                pageBuilder(state, const BusTrackingScreen())),
         GoRoute(
           path: '/ticket/:bookingId',
-          pageBuilder: (_, state) => pageBuilder(state, TicketScreen(bookingId: state.pathParameters['bookingId'] ?? '')),
+          pageBuilder: (_, state) => pageBuilder(state,
+              TicketScreen(bookingId: state.pathParameters['bookingId'] ?? '')),
         ),
       ],
     );
@@ -118,7 +180,7 @@ class BussApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TrackingProvider(api)),
       ],
       child: MaterialApp.router(
-        title: 'TripPulse',
+        title: 'Transitra',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         routerConfig: router,
