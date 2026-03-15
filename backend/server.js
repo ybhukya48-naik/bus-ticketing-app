@@ -15,3 +15,11 @@ server.listen(port, () => {
   console.log(`Backend running on port ${port}`);
   startTrackingSimulator();
 });
+
+server.on('error', (error) => {
+  if (error && error.code === 'EADDRINUSE') {
+    console.error(`Port ${port} is already in use. Stop the existing backend process before starting a new one.`);
+    process.exit(1);
+  }
+  throw error;
+});
