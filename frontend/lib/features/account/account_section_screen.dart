@@ -19,19 +19,19 @@ class AccountSectionScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           if (subtitle != null && subtitle!.trim().isNotEmpty)
             Text(
               subtitle!,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
             ),
           if (description != null && description!.trim().isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(description!),
           ],
           if (items.isNotEmpty) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             ...items.map(
               (item) => Card(
                 child: ListTile(

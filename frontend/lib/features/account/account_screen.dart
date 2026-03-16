@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
 import '../../core/services/mobility_hub_api_service.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../core/widgets/auth_gate.dart';
 import '../../providers/auth_provider.dart';
 
@@ -78,25 +79,25 @@ class _AccountScreenState extends State<AccountScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           Container(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
               gradient: AppColors.heroGradient,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 34,
+                  radius: 28,
                   backgroundColor: Colors.white24,
                   backgroundImage: avatar != null && avatar.isNotEmpty
                       ? NetworkImage(avatar)
                       : null,
                   child: avatar == null || avatar.isEmpty
                       ? const Icon(Icons.person_outline,
-                          color: Colors.white, size: 32)
+                          color: Colors.white, size: 26)
                       : null,
                 ),
                 const SizedBox(width: 12),
@@ -107,8 +108,8 @@ class _AccountScreenState extends State<AccountScreen> {
                       Text(name,
                           style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900)),
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800)),
                       const SizedBox(height: 4),
                       Text(email,
                           style: const TextStyle(color: Color(0xE6FFFFFF))),
@@ -120,19 +121,19 @@ class _AccountScreenState extends State<AccountScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           _StatGrid(stats: _stats),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           ...menuItems.map(
             (item) => Card(
-              margin: const EdgeInsets.only(bottom: 8),
+              margin: const EdgeInsets.only(bottom: 6),
               child: ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: const Color(0xFFE5F2EC),
-                  child: Icon(item.icon, color: AppColors.primaryGreen),
+                  backgroundColor: AppColors.primaryNavy.withAlpha(15),
+                  child: Icon(item.icon, color: AppColors.primaryNavy),
                 ),
                 title: Text(item.title,
-                    style: const TextStyle(fontWeight: FontWeight.w800)),
+                    style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(item.subtitle),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () async {
@@ -151,21 +152,41 @@ class _AccountScreenState extends State<AccountScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           if (!loggedIn)
-            ElevatedButton(
-                onPressed: () => context.push('/login'),
-                child: const Text('Login / Sign Up'))
+            SizedBox(
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: AppColors.brandGradient,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: ElevatedButton(
+                  onPressed: () => context.push('/login'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.transparent,
+                    shadowColor: Colors.transparent,
+                  ),
+                  child: const Text('Login / Sign Up'),
+                ),
+              ),
+            )
           else
-            ElevatedButton(
-              onPressed: () async {
-                await context.read<AuthProvider>().logout();
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                      content: Text('Logged out successfully.')));
-                }
-              },
-              child: const Text('Logout'),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () async {
+                  await context.read<AuthProvider>().logout();
+                  if (context.mounted) {
+                    AppNotification.show(context, message: 'Logged out successfully.', type: NotificationType.success);
+                  }
+                },
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.error,
+                  side: BorderSide(color: AppColors.error.withAlpha(80)),
+                ),
+                child: const Text('Logout'),
+              ),
             ),
         ],
       ),
@@ -225,13 +246,13 @@ class _StatGrid extends StatelessWidget {
               child: Card(
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                   child: Column(
                     children: [
                       Icon(item.$3, color: AppColors.highlightTeal),
                       const SizedBox(height: 6),
                       Text(item.$2,
-                          style: const TextStyle(fontWeight: FontWeight.w900)),
+                          style: const TextStyle(fontWeight: FontWeight.w800)),
                       const SizedBox(height: 2),
                       Text(item.$1,
                           textAlign: TextAlign.center,

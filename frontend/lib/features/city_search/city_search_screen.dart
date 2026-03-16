@@ -104,7 +104,7 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Search City')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           TextField(
             controller: _controller,
@@ -120,13 +120,13 @@ class _CitySearchScreenState extends State<CitySearchScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           Text('Available Stops',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
           if (_loading)
             const Center(
                 child: Padding(

@@ -1,5 +1,4 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 
 class ApiClient {
   ApiClient._();
@@ -10,11 +9,8 @@ class ApiClient {
       return configured;
     }
 
-    // Web builds can use localhost directly, Android emulator needs 10.0.2.2.
-    if (kIsWeb) {
-      return 'http://localhost:5050/api';
-    }
-    return 'http://10.0.2.2:5050/api';
+    // Production backend deployed on Render
+    return 'https://tsrtc.onrender.com/api';
   }
 
   static final Dio dio = Dio(

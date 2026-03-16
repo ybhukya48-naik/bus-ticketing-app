@@ -6,6 +6,7 @@ import 'package:shimmer/shimmer.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/bus_api_service.dart';
 import '../../core/services/app_session.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../providers/bus_search_provider.dart';
 
 class BusListScreen extends StatefulWidget {
@@ -59,7 +60,7 @@ class _BusListScreenState extends State<BusListScreen> {
           : searchProvider.error != null
               ? Center(child: Text(searchProvider.error!))
               : ListView(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
                   children: [
                     Card(
                       child: ListTile(
@@ -72,7 +73,7 @@ class _BusListScreenState extends State<BusListScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 7),
                     if (availableTypes.isNotEmpty)
                       Wrap(
                         spacing: 8,
@@ -94,7 +95,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
-                                    ?.copyWith(fontWeight: FontWeight.w800),
+                                    ?.copyWith(fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: 6),
                               const Text(
@@ -137,148 +138,279 @@ class _BusListScreenState extends State<BusListScreen> {
                       final fare = bus['base_fare']?.toString() ?? '-';
                       final scheduleId = bus['schedule_id']?.toString() ?? '';
                       final expanded = _expanded.contains(scheduleId);
-                      final timeline =
-                          _timelineBySchedule[scheduleId] ?? const [];
                       final comparing = _compare.contains(scheduleId);
                       final distance = bus['distance_km']?.toString() ?? '-';
-                      final serviceType = (bus['service_type'] ?? 'standard')
-                          .toString()
-                          .replaceAll('_', ' ');
 
-                      return Card(
+                      return Container(
                         margin: const EdgeInsets.only(bottom: 10),
-                        child: InkWell(
-                          onTap: () {
-                            _setSelectedTripMeta(bus);
-                            context.push('/bus-details');
-                          },
-                          borderRadius: BorderRadius.circular(18),
-                          child: Padding(
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                    (bus['operator_name'] ?? 'Operator')
-                                        .toString(),
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                            fontWeight: FontWeight.w800)),
-                                const SizedBox(height: 4),
-                                Wrap(
-                                  spacing: 8,
-                                  runSpacing: 8,
-                                  children: [
-                                    Chip(
-                                        label: Text((bus['bus_type'] ?? 'Bus')
-                                            .toString())),
-                                    Chip(
-                                        label: Text(
-                                            'Bus ${bus['bus_number'] ?? bus['bus_id'] ?? '-'}')),
-                                    Chip(label: Text(serviceType)),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(_timeOnly(
-                                        bus['departure_time']?.toString())),
-                                    Text('On-time',
-                                        style: TextStyle(
-                                            color: AppColors.textSecondary)),
-                                    Text(_timeOnly(
-                                        bus['arrival_time']?.toString())),
-                                  ],
-                                ),
-                                const Divider(height: 20),
-                                Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'INR $fare',
-                                      style: const TextStyle(
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w800,
-                                          color: AppColors.primaryRed),
-                                    ),
-                                    Text(
-                                        '${bus['seats_available'] ?? 0} seats • $distance km'),
-                                    Row(
-                                      children: [
-                                        const Icon(Icons.star,
-                                            color: Colors.amber, size: 18),
-                                        Text('${bus['rating'] ?? 4.0}'),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Wrap(
-                                        spacing: 8,
-                                        children: const [
-                                          Icon(Icons.wifi, size: 18),
-                                          Icon(Icons.charging_station,
-                                              size: 18),
-                                          Icon(Icons.movie_filter_outlined,
-                                              size: 18),
-                                          Icon(Icons.water_drop_outlined,
-                                              size: 18),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              AppColors.primaryNavy.withAlpha(245),
+                              AppColors.primaryNavy.withAlpha(225),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(12),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.primaryNavy.withAlpha(40),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () {
+                              _setSelectedTripMeta(bus);
+                              context.push('/bus-details');
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              (bus['operator_name'] ??
+                                                      'Operator')
+                                                  .toString(),
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                              maxLines: 1,
+                                              overflow:
+                                                  TextOverflow.ellipsis,
+                                            ),
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              bus['bus_type'] ?? 'Bus',
+                                              style: TextStyle(
+                                                color:
+                                                    Colors.white.withAlpha(180),
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 6),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.accentGold,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.end,
+                                          children: [
+                                            Text(
+                                              'INR $fare',
+                                              style: const TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.w700,
+                                              ),
+                                            ),
+                                            Text(
+                                              '${bus['seats_available'] ?? 0} left',
+                                              style: TextStyle(
+                                                color: Colors.white
+                                                    .withAlpha(180),
+                                                fontSize: 10,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            _timeOnly(bus['departure_time']
+                                                ?.toString()),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Text(
+                                            'Depart',
+                                            style: TextStyle(
+                                              color: Colors.white
+                                                  .withAlpha(160),
+                                              fontSize: 10,
+                                            ),
+                                          ),
                                         ],
                                       ),
-                                    ),
-                                    IconButton(
-                                      tooltip: 'Bus photos',
-                                      icon: const Icon(
-                                          Icons.photo_camera_outlined),
-                                      onPressed: () => _openGallery(bus),
-                                    ),
-                                    IconButton(
-                                      tooltip: expanded
-                                          ? 'Hide route timeline'
-                                          : 'Show route timeline',
-                                      icon: Icon(expanded
-                                          ? Icons.keyboard_arrow_up
-                                          : Icons.keyboard_arrow_down),
-                                      onPressed: () =>
-                                          _toggleTimeline(scheduleId),
-                                    ),
-                                  ],
-                                ),
-                                CheckboxListTile(
-                                  value: comparing,
-                                  onChanged: (value) =>
-                                      _toggleCompare(scheduleId, value == true),
-                                  dense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                  title: const Text('Compare this bus'),
-                                  controlAffinity:
-                                      ListTileControlAffinity.leading,
-                                ),
-                                if (expanded)
-                                  _buildTimeline(timeline,
-                                      loading: _timelineLoading
-                                          .contains(scheduleId)),
-                                if (expanded) const SizedBox(height: 8),
-                                if (expanded)
-                                  Align(
-                                    alignment: Alignment.centerRight,
-                                    child: TextButton(
-                                      onPressed: () {
-                                        _setSelectedTripMeta(bus);
-                                        context.push('/bus-details');
-                                      },
-                                      child: const Text('View Full Details'),
-                                    ),
+                                      Column(
+                                        children: [
+                                          Text(
+                                            '$distance km',
+                                            style: TextStyle(
+                                              color: Colors.white
+                                                  .withAlpha(160),
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Container(
+                                            height: 1.5,
+                                            width: 40,
+                                            color: Colors.white
+                                                .withAlpha(100),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            'Direct',
+                                            style: TextStyle(
+                                              color: Colors.white
+                                                  .withAlpha(160),
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.end,
+                                        children: [
+                                          Text(
+                                            _timeOnly(bus['arrival_time']
+                                                ?.toString()),
+                                            style: const TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Text(
+                                            'Arrive',
+                                            style: TextStyle(
+                                              color: Colors.white
+                                                  .withAlpha(160),
+                                              fontSize: 10,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
-                              ],
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Wrap(
+                                        spacing: 4,
+                                        children: [
+                                          Icon(Icons.star,
+                                              color: AppColors.accentGold,
+                                              size: 14),
+                                          Text(
+                                            '${bus['rating'] ?? 4.0}',
+                                            style: TextStyle(
+                                              color: Colors.white
+                                                  .withAlpha(180),
+                                              fontSize: 11,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      Wrap(
+                                        spacing: 4,
+                                        children: const [
+                                          Icon(Icons.wifi,
+                                              size: 12,
+                                              color: Colors.white70),
+                                          Icon(Icons.charging_station,
+                                              size: 12,
+                                              color: Colors.white70),
+                                          Icon(Icons.movie_filter_outlined,
+                                              size: 12,
+                                              color: Colors.white70),
+                                        ],
+                                      ),
+                                      Row(
+                                        children: [
+                                          SizedBox(
+                                            width: 28,
+                                            height: 28,
+                                            child: IconButton(
+                                              padding: EdgeInsets.zero,
+                                              icon: const Icon(
+                                                  Icons.photo_camera_outlined),
+                                              iconSize: 14,
+                                              color: Colors.white70,
+                                              onPressed: () =>
+                                                  _openGallery(bus),
+                                            ),
+                                          ),
+                                          SizedBox(
+                                            width: 28,
+                                            height: 28,
+                                            child: IconButton(
+                                              padding: EdgeInsets.zero,
+                                              icon: Icon(expanded
+                                                  ? Icons.keyboard_arrow_up
+                                                  : Icons.keyboard_arrow_down),
+                                              iconSize: 14,
+                                              color: Colors.white70,
+                                              onPressed: () =>
+                                                  _toggleTimeline(scheduleId),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Row(
+                                    children: [
+                                      Checkbox(
+                                        value: comparing,
+                                        onChanged: (value) => _toggleCompare(scheduleId, value == true),
+                                        side: const BorderSide(color: Colors.white70),
+                                        checkColor: AppColors.primaryNavy,
+                                        fillColor: WidgetStateProperty.resolveWith((states) {
+                                          if (states.contains(WidgetState.selected)) {
+                                            return AppColors.accentGold;
+                                          }
+                                          return Colors.transparent;
+                                        }),
+                                      ),
+                                      const Text('Compare', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -292,7 +424,7 @@ class _BusListScreenState extends State<BusListScreen> {
               top: false,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: const BoxDecoration(
                   color: Colors.white,
                   boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
@@ -327,10 +459,7 @@ class _BusListScreenState extends State<BusListScreen> {
     setState(() {
       if (selected) {
         if (_compare.length >= 3) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-                content: Text('You can compare up to 3 buses at a time')),
-          );
+          AppNotification.show(context, message: 'You can compare up to 3 buses at a time', type: NotificationType.warning);
           return;
         }
         _compare.add(scheduleId);
@@ -399,9 +528,9 @@ class _BusListScreenState extends State<BusListScreen> {
     }
 
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         color: const Color(0xFFF7F8FB),
       ),
       child: Column(
@@ -451,9 +580,9 @@ class _BusListScreenState extends State<BusListScreen> {
                   itemCount: images.length,
                   itemBuilder: (_, index) => Padding(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(10),
                       child: Image.network(images[index], fit: BoxFit.cover),
                     ),
                   ),
@@ -475,14 +604,14 @@ class _BusListScreenState extends State<BusListScreen> {
         return SizedBox(
           height: MediaQuery.of(ctx).size.height * 0.65,
           child: ListView(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(10),
             children: [
               Text('Compare Buses',
                   style: Theme.of(ctx)
                       .textTheme
                       .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
-              const SizedBox(height: 10),
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 7),
               DataTable(
                 columns: buses
                     .map((b) => DataColumn(
@@ -512,7 +641,7 @@ class _BusListScreenState extends State<BusListScreen> {
                           .toList()),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               const Text('Rows: Fare, Bus Type, Seats Left, Rating'),
             ],
           ),
@@ -530,16 +659,16 @@ class _BusListScreenState extends State<BusListScreen> {
 
   Widget _loadingSkeleton() {
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
       itemCount: 5,
       itemBuilder: (_, __) => Shimmer.fromColors(
         baseColor: Colors.grey.shade300,
         highlightColor: Colors.grey.shade100,
         child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          height: 140,
+          margin: const EdgeInsets.only(bottom: 8),
+          height: 110,
           decoration: BoxDecoration(
-              color: Colors.white, borderRadius: BorderRadius.circular(18)),
+              color: Colors.white, borderRadius: BorderRadius.circular(14)),
         ),
       ),
     );

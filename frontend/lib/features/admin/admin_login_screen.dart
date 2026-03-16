@@ -26,23 +26,23 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 430),
           child: Card(
-            margin: const EdgeInsets.all(20),
+            margin: const EdgeInsets.all(14),
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Dashboard Access', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 12),
+                  Text('Dashboard Access', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 8),
                   TextField(controller: _emailController, decoration: const InputDecoration(labelText: 'Admin email')),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 7),
                   TextField(controller: _passwordController, decoration: const InputDecoration(labelText: 'Password'), obscureText: true),
                   if (_error != null) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 7),
                     Text(_error!, style: const TextStyle(color: Colors.red)),
                   ],
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(

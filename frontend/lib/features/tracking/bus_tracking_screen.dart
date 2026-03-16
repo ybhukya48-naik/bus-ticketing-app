@@ -67,7 +67,7 @@ class _BusTrackingScreenState extends State<BusTrackingScreen> {
             top: 12,
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Wrap(
                   spacing: 6,
                   children: [
@@ -98,25 +98,25 @@ class _BusTrackingScreenState extends State<BusTrackingScreen> {
             bottom: 16,
             child: Card(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(_route == null ? 'Bus No: ${_live.isNotEmpty ? Map<String, dynamic>.from(_live.first as Map)['bus_number'] : '--'}' : 'Bus No: ${_route!['bus_number'] ?? '--'}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 6),
+                    Text(_route == null ? 'Bus No: ${_live.isNotEmpty ? Map<String, dynamic>.from(_live.first as Map)['bus_number'] : '--'}' : 'Bus No: ${_route!['bus_number'] ?? '--'}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
                     Text(
                       _route == null
                           ? (_live.isNotEmpty ? 'Route: ${Map<String, dynamic>.from(_live.first as Map)['source_city']} -> ${Map<String, dynamic>.from(_live.first as Map)['destination_city']}' : 'Route: --')
                           : 'Route: ${_route!['source_city']} -> ${_route!['destination_city']}',
                     ),
                     if (_stops.isNotEmpty) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text('Stops: ${_stops.length}'),
                     ],
                     Text(_loading ? 'Fetching live data...' : 'Active buses in $_city: ${_live.length}'),
                     if (_live.isNotEmpty) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 6),
                       const Text('Live Buses', style: TextStyle(fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
                       ..._live.take(3).map((entry) {

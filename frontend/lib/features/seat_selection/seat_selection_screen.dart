@@ -6,6 +6,7 @@ import '../../core/services/app_session.dart';
 import '../../core/services/bus_api_service.dart';
 import '../../core/services/booking_api_service.dart';
 import '../../core/widgets/auth_gate.dart';
+import '../../core/widgets/app_notification.dart';
 
 class SeatSelectionScreen extends StatefulWidget {
   const SeatSelectionScreen({super.key});
@@ -58,7 +59,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                       _SunlightIndicator(departureDate: AppSession.journeyDate),
                 ),
                 const Padding(
-                  padding: EdgeInsets.all(12),
+                  padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
@@ -104,7 +105,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Expanded(
                   child: ListView(
                     padding: const EdgeInsets.all(16),
@@ -116,7 +117,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                             .titleMedium
                             ?.copyWith(fontWeight: FontWeight.w700),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 7),
                       _SeatGrid(
                           items: visibleSeats,
                           selected: selected,
@@ -127,7 +128,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
               ],
             ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(10),
         decoration: const BoxDecoration(
             color: Colors.white,
             boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)]),
@@ -171,11 +172,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                         if (!context.mounted) {
                           return;
                         }
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content: Text(
-                                  'Seat lock failed. Please reselect seats.')),
-                        );
+                        AppNotification.show(context, message: 'Seat lock failed. Please reselect seats.', type: NotificationType.error);
                       } finally {
                         if (mounted) {
                           setState(() => locking = false);
@@ -230,7 +227,7 @@ class _SeatSelectionScreenState extends State<SeatSelectionScreen> {
                   style: Theme.of(ctx)
                       .textTheme
                       .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+                      ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               Text('INR $fare • ${seat['type'] ?? 'seat'}'),
               const SizedBox(height: 6),
@@ -338,10 +335,10 @@ class _SeatGrid extends StatelessWidget {
     });
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: const Color(0xFFF7F8FB),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFDCE1EA)),
       ),
       child: Column(
@@ -360,7 +357,7 @@ class _SeatGrid extends StatelessWidget {
               Text('Right', style: TextStyle(color: Colors.black54)),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           GridView.builder(
             itemCount: items.length,
             shrinkWrap: true,
@@ -394,13 +391,13 @@ class _SeatGrid extends StatelessWidget {
 
               return InkWell(
                 onTap: isBooked ? null : () => onTap(seat),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(10),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                   decoration: BoxDecoration(
                     color: color,
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.black12),
                   ),
                   child: Column(
@@ -486,10 +483,10 @@ class _SunlightIndicator extends StatelessWidget {
     final sunnySide = nowHour < 12 ? 'right' : 'left';
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFFFFFDE7),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
@@ -515,10 +512,10 @@ class _BoardingPreview extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
           color: const Color(0xFFE8F5E9),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
           children: [

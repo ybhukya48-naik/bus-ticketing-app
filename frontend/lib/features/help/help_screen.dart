@@ -34,7 +34,7 @@ class _HelpScreenState extends State<HelpScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           Row(
             children: [
@@ -42,7 +42,7 @@ class _HelpScreenState extends State<HelpScreen> {
                   style: Theme.of(context)
                       .textTheme
                       .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+                      ?.copyWith(fontWeight: FontWeight.w700)),
               const Spacer(),
               TextButton(
                 onPressed: _recentTrips.isEmpty
@@ -84,14 +84,14 @@ class _HelpScreenState extends State<HelpScreen> {
                 ),
               );
             }),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           Row(
             children: [
               Text('Recent issues',
                   style: Theme.of(context)
                       .textTheme
                       .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+                      ?.copyWith(fontWeight: FontWeight.w700)),
               const Spacer(),
               TextButton(
                 onPressed: issues.isEmpty
@@ -135,15 +135,15 @@ class _HelpScreenState extends State<HelpScreen> {
               style: Theme.of(context)
                   .textTheme
                   .titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
           GridView.count(
             crossAxisCount: 2,
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
+            crossAxisSpacing: 8,
+            mainAxisSpacing: 8,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.5,
+            childAspectRatio: 1.6,
             children: [
               _FaqCard(
                   title: 'Bus FAQ',
@@ -165,14 +165,14 @@ class _HelpScreenState extends State<HelpScreen> {
           ),
           const SizedBox(height: 16),
           SizedBox(
-            height: 90,
+            height: 74,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: const [
                 _GuideCard(title: 'How ticket works'),
-                SizedBox(width: 10),
+                SizedBox(width: 8),
                 _GuideCard(title: 'Payment failure help'),
-                SizedBox(width: 10),
+                SizedBox(width: 8),
                 _GuideCard(title: 'Cancellation policy'),
               ],
             ),
@@ -233,18 +233,18 @@ class _EmptySupportState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.only(top: 6, bottom: 12),
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         color: const Color(0xFFF7F7FB),
       ),
       child: Column(
         children: [
-          Icon(icon, size: 54, color: const Color(0xFF6D7890)),
+          Icon(icon, size: 40, color: const Color(0xFF6D7890)),
           const SizedBox(height: 8),
           Text(title,
               style:
-                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
           const SizedBox(height: 4),
           Text(subtitle, textAlign: TextAlign.center),
         ],
@@ -268,7 +268,7 @@ class _FaqCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -293,14 +293,14 @@ class _GuideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 200,
+      width: 180,
       decoration: BoxDecoration(
         color: const Color(0xFFFDEBEC),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
       ),
       padding: const EdgeInsets.all(12),
       child: Center(
-        child: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+        child: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
     );
   }

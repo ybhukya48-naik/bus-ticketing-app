@@ -12,13 +12,23 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   Timer? _redirectTimer;
   bool _animateBus = false;
+  late AnimationController _pulseController;
+  late Animation<double> _pulseAnimation;
 
   @override
   void initState() {
     super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+    _pulseAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
+      CurvedAnimation(parent: _pulseController, curve: Curves.easeInOut),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) {
         return;
@@ -32,6 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void dispose() {
     _redirectTimer?.cancel();
+    _pulseController.dispose();
     super.dispose();
   }
 
@@ -44,62 +55,82 @@ class _SplashScreenState extends State<SplashScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: 108,
-              height: 108,
-              padding: const EdgeInsets.all(10),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: AppColors.heroGradient,
-              ),
-              alignment: Alignment.center,
+            // Pulsing logo
+            ScaleTransition(
+              scale: _pulseAnimation,
               child: Container(
-                decoration: const BoxDecoration(
+                width: 100,
+                height: 100,
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.white,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withAlpha(40),
+                      Colors.white.withAlpha(15),
+                    ],
+                  ),
+                  border: Border.all(color: Colors.white.withAlpha(50), width: 1.5),
                 ),
-                padding: const EdgeInsets.all(6),
-                child: const CircleAvatar(
-                  backgroundColor: Color(0xFFEAF0FF),
-                  child: Icon(Icons.directions_bus_filled_rounded,
-                      color: AppColors.primaryNavy, size: 34),
+                alignment: Alignment.center,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white,
+                  ),
+                  padding: const EdgeInsets.all(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        colors: [AppColors.accentGold, AppColors.accentGold.withAlpha(180)],
+                      ),
+                    ),
+                    padding: const EdgeInsets.all(10),
+                    child: const Icon(Icons.directions_bus_filled_rounded,
+                        color: Colors.white, size: 28),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 20),
             Text(
               'Transitra',
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: AppColors.primaryNavy,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                    letterSpacing: 1.5,
                   ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Smart Travel. Seamless Logistics.',
               style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: Colors.white.withAlpha(220),
               ),
             ),
             const SizedBox(height: 2),
             Text(
               'Unified buses, parcels, hotels, and wallet',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyLarge
-                  ?.copyWith(color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white.withAlpha(160),
+              ),
             ),
-            const SizedBox(height: 26),
+            const SizedBox(height: 28),
             SizedBox(
-              width: 180,
+              width: 160,
               child: Stack(
                 alignment: Alignment.centerLeft,
                 children: [
                   Container(
-                      height: 4,
+                      height: 3,
                       decoration: BoxDecoration(
-                          color: const Color(0x22000000),
+                          color: Colors.white.withAlpha(40),
                           borderRadius: BorderRadius.circular(999))),
                   AnimatedAlign(
                     duration: const Duration(milliseconds: 1200),
@@ -110,18 +141,18 @@ class _SplashScreenState extends State<SplashScreen> {
                     child: const Icon(
                       Icons.directions_bus,
                       color: AppColors.accentGold,
-                      size: 24,
+                      size: 22,
                     ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 18),
-            const SizedBox(
-              width: 26,
-              height: 26,
+            SizedBox(
+              width: 22,
+              height: 22,
               child: CircularProgressIndicator(
-                  strokeWidth: 2.4, color: AppColors.accentGold),
+                  strokeWidth: 2.2, color: AppColors.accentGold),
             ),
           ],
         ),

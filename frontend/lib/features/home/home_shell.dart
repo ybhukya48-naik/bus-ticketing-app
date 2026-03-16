@@ -92,7 +92,7 @@ class _HomeShellState extends State<HomeShell> {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           border: Border(
-            top: BorderSide(color: AppColors.accentGold, width: 1),
+            top: BorderSide(color: AppColors.border, width: 0.5),
           ),
         ),
         child: NavigationBar(

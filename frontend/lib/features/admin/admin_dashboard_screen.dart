@@ -40,19 +40,19 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         Expanded(
                           flex: wide ? 2 : 1,
                           child: ListView(
-                            padding: const EdgeInsets.all(16),
+                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
                             children: [
                               Wrap(
-                                spacing: 12,
-                                runSpacing: 12,
+                                spacing: 8,
+                                runSpacing: 8,
                                 children: [
                                   _metricCard('Total Bookings', '${_dashboard?['totalBookings'] ?? 0}'),
                                   _metricCard('Active Users', '${_dashboard?['activeUsers'] ?? 0}'),
                                   _metricCard('Revenue View', 'Live'),
                                 ],
                               ),
-                              const SizedBox(height: 12),
-                              Text('Recent Bookings', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                              const SizedBox(height: 8),
+                              Text('Recent Bookings', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
                               const SizedBox(height: 8),
                               ..._bookings.take(15).map((b) {
                                 final map = Map<String, dynamic>.from(b as Map);
@@ -76,16 +76,16 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   Widget _metricCard(String title, String value) {
     return SizedBox(
-      width: 220,
+      width: 200,
       child: Card(
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.all(10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 6),
-              Text(value, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
+              Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
             ],
           ),
         ),

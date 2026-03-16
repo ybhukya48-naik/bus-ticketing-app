@@ -62,7 +62,7 @@ class _BoardingPointSelectionScreenState extends State<BoardingPointSelectionScr
       ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: ElevatedButton(
             onPressed: selectedBoarding == null || selectedDropping == null
                 ? null
@@ -179,17 +179,17 @@ class _PointList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(10),
       children: [
         TextField(
           onChanged: onSearchChanged,
           decoration: InputDecoration(
             hintText: searchHint,
             prefixIcon: const Icon(Icons.search),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 7),
         ...points.map((raw) {
           final point = Map<String, dynamic>.from(raw as Map);
           final id = point['id']?.toString() ?? '';

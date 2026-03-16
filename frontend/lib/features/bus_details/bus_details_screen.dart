@@ -46,11 +46,11 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -63,7 +63,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleLarge
-                                    ?.copyWith(fontWeight: FontWeight.w800),
+                                    ?.copyWith(fontWeight: FontWeight.w700),
                               ),
                             ),
                             Chip(
@@ -74,7 +74,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 6),
                         Wrap(
                           spacing: 8,
                           runSpacing: 8,
@@ -95,7 +95,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                 ),
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.all(10),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -126,7 +126,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 7),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -134,8 +134,8 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text('Amenities',
-                            style: TextStyle(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 8),
+                            style: TextStyle(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 6),
                         Wrap(
                           spacing: 10,
                           children: amenities
@@ -146,7 +146,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 7),
                 if (routeStops.isNotEmpty)
                   Card(
                     child: Padding(
@@ -155,8 +155,8 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Text('Route Stops',
-                              style: TextStyle(fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 8),
+                              style: TextStyle(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 6),
                           ...routeStops.asMap().entries.map((entry) {
                             final isLast = entry.key == routeStops.length - 1;
                             return Row(
@@ -165,11 +165,11 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                                 Column(
                                   children: [
                                     const Icon(Icons.radio_button_checked,
-                                        size: 14, color: AppColors.primaryRed),
+                                        size: 12, color: AppColors.primaryRed),
                                     if (!isLast)
                                       Container(
                                         width: 2,
-                                        height: 20,
+                                        height: 16,
                                         margin: const EdgeInsets.symmetric(
                                             vertical: 2),
                                         color: const Color(0xFFD9E1EE),
@@ -190,7 +190,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                       ),
                     ),
                   ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 7),
                 Card(
                   child: ListTile(
                     title: const Text('Boarding points'),
@@ -214,7 +214,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
             ),
       bottomNavigationBar: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: ElevatedButton(
               onPressed: () => context.push('/seat-selection'),
               child: const Text('Select Seats')),
@@ -272,16 +272,16 @@ class _MetaChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: const Color(0xFFF4F7FC),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFDCE4F1)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: AppColors.textSecondary),
+          Icon(icon, size: 14, color: AppColors.textSecondary),
           const SizedBox(width: 6),
           Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
         ],
@@ -299,10 +299,10 @@ class _FactTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFE),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(color: const Color(0xFFDDE6F2)),
       ),
       child: Column(
@@ -310,7 +310,7 @@ class _FactTile extends StatelessWidget {
         children: [
           Text(label,
               style: const TextStyle(
-                  fontSize: 12, color: AppColors.textSecondary)),
+                  fontSize: 11, color: AppColors.textSecondary)),
           const SizedBox(height: 2),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w700)),
         ],

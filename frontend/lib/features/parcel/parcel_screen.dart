@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
 import '../../core/services/parcel_api_service.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../core/widgets/auth_gate.dart';
 
 class ParcelScreen extends StatefulWidget {
@@ -18,82 +19,204 @@ class _ParcelScreenState extends State<ParcelScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Parcel & Cargo Services')),
+      appBar: AppBar(title: const Text('Parcel & Cargo')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 14),
         children: [
+          // Hero banner
           Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              gradient: AppColors.brandGradient,
-              borderRadius: BorderRadius.circular(18),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF0B1B5C), Color(0xFF1E40AF), Color(0xFF3B82F6)],
+              ),
+              borderRadius: BorderRadius.circular(16),
             ),
-            child: const Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: Color(0x22FFFFFF),
-                  child:
-                      Icon(Icons.local_shipping_outlined, color: Colors.white),
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(25),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.local_shipping_rounded,
+                          color: Colors.white, size: 24),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Send Parcels via Bus Network',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Same-day & next-day delivery across cities',
+                            style: TextStyle(color: Color(0xCCFFFFFF), fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Move Parcels Through Transitra',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 18),
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        'Leverage bus cargo capacity for same-day and next-day delivery.',
-                        style: TextStyle(color: Color(0xE6FFFFFF)),
-                      ),
-                    ],
-                  ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    _HeroBadge(icon: Icons.speed, label: 'Fast'),
+                    const SizedBox(width: 8),
+                    _HeroBadge(icon: Icons.verified_user, label: 'Secure'),
+                    const SizedBox(width: 8),
+                    _HeroBadge(icon: Icons.savings, label: 'Affordable'),
+                  ],
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          // Quick actions grid
+          Row(
+            children: [
+              Expanded(
+                child: _QuickActionTile(
+                  icon: Icons.inventory_2_rounded,
+                  label: 'Book Parcel',
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF0B1B5C), Color(0xFF1E40AF)],
+                  ),
+                  onTap: _bookParcel,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickActionTile(
+                  icon: Icons.location_searching_rounded,
+                  label: 'Track Shipment',
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFD97706), Color(0xFFE8A523)],
+                  ),
+                  onTap: _trackParcel,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _QuickActionTile(
+                  icon: Icons.inventory_rounded,
+                  label: 'My Parcels',
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF2196F3), Color(0xFF3B82F6)],
+                  ),
+                  onTap: _openMyParcels,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _QuickActionTile(
+                  icon: Icons.price_change_rounded,
+                  label: 'Check Price',
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF059669), Color(0xFF10B981)],
+                  ),
+                  onTap: _checkPricing,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 14),
-          _ActionCard(
-            title: 'Send Parcel via Bus',
-            subtitle:
-                'Create a shipment, add sender and receiver details, and pay securely.',
-            icon: Icons.inventory_2_outlined,
-            cta: 'Book Parcel',
-            onPressed: _bookParcel,
+          // How it works section
+          Text('How it works',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                children: [
+                  _StepRow(
+                    step: '1',
+                    title: 'Book & Pack',
+                    subtitle: 'Enter details, get pricing, and confirm booking',
+                    color: AppColors.primaryNavy,
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 14),
+                    child: Divider(height: 16),
+                  ),
+                  _StepRow(
+                    step: '2',
+                    title: 'Drop at Counter',
+                    subtitle: 'Hand over parcel at the nearest pickup point',
+                    color: AppColors.accentGold,
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(left: 14),
+                    child: Divider(height: 16),
+                  ),
+                  _StepRow(
+                    step: '3',
+                    title: 'Track & Receive',
+                    subtitle: 'Live tracking until delivery at destination',
+                    color: AppColors.success,
+                  ),
+                ],
+              ),
+            ),
           ),
-          _ActionCard(
-            title: 'Track Parcel',
-            subtitle:
-                'Use shipment ID and get live movement updates across pickup points.',
-            icon: Icons.location_searching_outlined,
-            cta: 'Track Shipment',
-            iconColor: AppColors.accentGold,
-            onPressed: _trackParcel,
-          ),
-          _ActionCard(
-            title: 'My Parcels',
-            subtitle:
-                'See all your recent parcel bookings and quickly track any shipment.',
-            icon: Icons.inventory_outlined,
-            cta: 'Open My Parcels',
-            iconColor: AppColors.skyBlue,
-            onPressed: _openMyParcels,
-          ),
-          _ActionCard(
-            title: 'Parcel Pricing',
-            subtitle:
-                'Estimate fare by weight, route, and delivery speed before booking.',
-            icon: Icons.price_change_outlined,
-            cta: 'Check Pricing',
-            iconColor: AppColors.accentGold,
-            onPressed: _checkPricing,
+          const SizedBox(height: 14),
+          // Features row
+          Text('Why Transitra Parcels?',
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _FeatureMiniCard(
+                  icon: Icons.flash_on,
+                  title: 'Same Day',
+                  subtitle: 'Express delivery',
+                  color: AppColors.accentGold,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _FeatureMiniCard(
+                  icon: Icons.shield,
+                  title: 'Insured',
+                  subtitle: 'Up to INR 5000',
+                  color: AppColors.primaryNavy,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _FeatureMiniCard(
+                  icon: Icons.gps_fixed,
+                  title: 'Live Track',
+                  subtitle: 'Real-time GPS',
+                  color: AppColors.success,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -118,9 +241,9 @@ class _ParcelScreenState extends State<ParcelScreen> {
       }
 
       if (parcels.isEmpty) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No parcel bookings found yet.')),
-        );
+        AppNotification.show(context,
+            message: 'No parcel bookings found yet.',
+            type: NotificationType.info);
         return;
       }
 
@@ -130,36 +253,106 @@ class _ParcelScreenState extends State<ParcelScreen> {
         isScrollControlled: true,
         builder: (_) => SafeArea(
           child: ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
             itemCount: parcels.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, __) => const SizedBox(height: 6),
             itemBuilder: (_, index) {
-              final item = Map<String, dynamic>.from(parcels[index] as Map);
-              final parcelId = item['parcel_id']?.toString() ?? '-';
-              final status = item['tracking_status']?.toString() ?? 'unknown';
-              final route = item['bus_route']?.toString() ?? 'N/A';
+              final item =
+                  Map<String, dynamic>.from(parcels[index] as Map);
+              final parcelId =
+                  item['parcel_id']?.toString() ?? '-';
+              final status =
+                  item['tracking_status']?.toString() ?? 'unknown';
+              final route =
+                  item['bus_route']?.toString() ?? 'N/A';
+              final isDelivered = status.toLowerCase() == 'delivered';
+              final statusColor = isDelivered
+                  ? AppColors.success
+                  : status.toLowerCase() == 'in_transit'
+                      ? AppColors.skyBlue
+                      : AppColors.accentGold;
               return Card(
-                child: ListTile(
-                  title: Text('Parcel $parcelId'),
-                  subtitle: Text('Status: $status\n$route'),
-                  isThreeLine: true,
-                  trailing: TextButton(
-                    onPressed: () async {
-                      Navigator.pop(context);
-                      final tracked =
-                          await _parcelService.trackParcel(parcelId);
-                      if (!mounted) {
-                        return;
-                      }
-                      final trackedStatus =
-                          tracked['tracking_status']?.toString() ?? 'unknown';
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                            content: Text(
-                                'Parcel $parcelId status: $trackedStatus')),
-                      );
-                    },
-                    child: const Text('Track'),
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: statusColor.withAlpha(20),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(
+                          isDelivered
+                              ? Icons.check_circle
+                              : Icons.local_shipping,
+                          color: statusColor,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Parcel #$parcelId',
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13)),
+                            const SizedBox(height: 2),
+                            Text(route,
+                                style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: statusColor.withAlpha(20),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              status.replaceAll('_', ' '),
+                              style: TextStyle(
+                                  color: statusColor,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          GestureDetector(
+                            onTap: () async {
+                              Navigator.pop(context);
+                              final tracked = await _parcelService
+                                  .trackParcel(parcelId);
+                              if (!mounted) {
+                                return;
+                              }
+                              final trackedStatus =
+                                  tracked['tracking_status']
+                                          ?.toString() ??
+                                      'unknown';
+                              AppNotification.show(context,
+                                  message:
+                                      'Parcel $parcelId: $trackedStatus',
+                                  type: NotificationType.info);
+                            },
+                            child: Text('Track',
+                                style: TextStyle(
+                                    color: AppColors.primaryNavy,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 12)),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               );
@@ -171,9 +364,9 @@ class _ParcelScreenState extends State<ParcelScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not load parcel history: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Could not load parcel history: $error',
+          type: NotificationType.error);
     }
   }
 
@@ -183,10 +376,13 @@ class _ParcelScreenState extends State<ParcelScreen> {
       return;
     }
 
-    final senderCtrl = TextEditingController(text: AppSession.userName ?? '');
+    final senderCtrl =
+        TextEditingController(text: AppSession.userName ?? '');
     final receiverCtrl = TextEditingController();
-    final pickupCtrl = TextEditingController(text: AppSession.source);
-    final destinationCtrl = TextEditingController(text: AppSession.destination);
+    final pickupCtrl =
+        TextEditingController(text: AppSession.source);
+    final destinationCtrl =
+        TextEditingController(text: AppSession.destination);
     final weightCtrl = TextEditingController(text: '1.5');
 
     final submitted = await showDialog<bool>(
@@ -199,28 +395,30 @@ class _ParcelScreenState extends State<ParcelScreen> {
             children: [
               TextField(
                   controller: senderCtrl,
-                  decoration: const InputDecoration(labelText: 'Sender Name')),
-              const SizedBox(height: 8),
+                  decoration:
+                      const InputDecoration(labelText: 'Sender Name')),
+              const SizedBox(height: 6),
               TextField(
                   controller: receiverCtrl,
                   decoration:
                       const InputDecoration(labelText: 'Receiver Name')),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               TextField(
                   controller: pickupCtrl,
                   decoration:
                       const InputDecoration(labelText: 'Pickup Location')),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               TextField(
                   controller: destinationCtrl,
-                  decoration:
-                      const InputDecoration(labelText: 'Destination Location')),
-              const SizedBox(height: 8),
+                  decoration: const InputDecoration(
+                      labelText: 'Destination Location')),
+              const SizedBox(height: 6),
               TextField(
                 controller: weightCtrl,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Weight (kg)'),
+                decoration:
+                    const InputDecoration(labelText: 'Weight (kg)'),
               ),
             ],
           ),
@@ -265,17 +463,17 @@ class _ParcelScreenState extends State<ParcelScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text('Parcel booked. ID: ${booking['parcel_id'] ?? '-'}')),
-      );
+      AppNotification.show(context,
+          message:
+              'Parcel booked. ID: ${booking['parcel_id'] ?? '-'}',
+          type: NotificationType.success);
     } catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not book parcel: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Could not book parcel: $error',
+          type: NotificationType.error);
     }
   }
 
@@ -294,7 +492,8 @@ class _ParcelScreenState extends State<ParcelScreen> {
               onPressed: () => Navigator.pop(dialogContext),
               child: const Text('Cancel')),
           ElevatedButton(
-              onPressed: () => Navigator.pop(dialogContext, idCtrl.text.trim()),
+              onPressed: () =>
+                  Navigator.pop(dialogContext, idCtrl.text.trim()),
               child: const Text('Track')),
         ],
       ),
@@ -309,7 +508,8 @@ class _ParcelScreenState extends State<ParcelScreen> {
       if (!mounted) {
         return;
       }
-      final status = parcel['tracking_status']?.toString() ?? 'unknown';
+      final status =
+          parcel['tracking_status']?.toString() ?? 'unknown';
       final route = parcel['bus_route']?.toString() ?? 'N/A';
       showDialog<void>(
         context: context,
@@ -327,15 +527,17 @@ class _ParcelScreenState extends State<ParcelScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tracking failed: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Tracking failed: $error',
+          type: NotificationType.error);
     }
   }
 
   Future<void> _checkPricing() async {
-    final pickupCtrl = TextEditingController(text: AppSession.source);
-    final destinationCtrl = TextEditingController(text: AppSession.destination);
+    final pickupCtrl =
+        TextEditingController(text: AppSession.source);
+    final destinationCtrl =
+        TextEditingController(text: AppSession.destination);
     final weightCtrl = TextEditingController(text: '1');
 
     final ok = await showDialog<bool>(
@@ -347,17 +549,20 @@ class _ParcelScreenState extends State<ParcelScreen> {
           children: [
             TextField(
                 controller: pickupCtrl,
-                decoration: const InputDecoration(labelText: 'Pickup')),
-            const SizedBox(height: 8),
+                decoration:
+                    const InputDecoration(labelText: 'Pickup')),
+            const SizedBox(height: 6),
             TextField(
                 controller: destinationCtrl,
-                decoration: const InputDecoration(labelText: 'Destination')),
-            const SizedBox(height: 8),
+                decoration:
+                    const InputDecoration(labelText: 'Destination')),
+            const SizedBox(height: 6),
             TextField(
               controller: weightCtrl,
               keyboardType:
                   const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(labelText: 'Weight (kg)'),
+              decoration:
+                  const InputDecoration(labelText: 'Weight (kg)'),
             ),
           ],
         ),
@@ -386,83 +591,196 @@ class _ParcelScreenState extends State<ParcelScreen> {
         return;
       }
       final price = estimate['estimatedPrice'];
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Estimated fare: INR $price')),
-      );
+      AppNotification.show(context,
+          message: 'Estimated fare: INR $price',
+          type: NotificationType.info);
     } catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not estimate price: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Could not estimate price: $error',
+          type: NotificationType.error);
     }
   }
 }
 
-class _ActionCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
+class _HeroBadge extends StatelessWidget {
   final IconData icon;
-  final String cta;
-  final Color iconColor;
-  final VoidCallback onPressed;
+  final String label;
 
-  const _ActionCard({
-    required this.title,
-    required this.subtitle,
+  const _HeroBadge({required this.icon, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withAlpha(20),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withAlpha(30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: AppColors.accentGold, size: 14),
+          const SizedBox(width: 4),
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+class _QuickActionTile extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Gradient gradient;
+  final VoidCallback onTap;
+
+  const _QuickActionTile({
     required this.icon,
-    required this.cta,
-    this.iconColor = AppColors.primaryNavy,
-    required this.onPressed,
+    required this.label,
+    required this.gradient,
+    required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                CircleAvatar(
-                  backgroundColor: const Color(0xFFEAF1FF),
-                  child: Icon(icon, color: iconColor),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    title,
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(subtitle,
-                style: Theme.of(context)
-                    .textTheme
-                    .bodyMedium
-                    ?.copyWith(color: AppColors.textSecondary)),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryNavy,
-                ),
-                onPressed: onPressed,
-                child: Text(cta),
-              ),
-            ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
+        decoration: BoxDecoration(
+          color: AppColors.cardBackground,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border, width: 0.5),
+          boxShadow: [
+            BoxShadow(
+                color: Colors.black.withAlpha(8),
+                blurRadius: 8,
+                offset: const Offset(0, 2)),
           ],
         ),
+        child: Column(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: gradient,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(icon, color: Colors.white, size: 22),
+            ),
+            const SizedBox(height: 8),
+            Text(label,
+                style: const TextStyle(
+                    fontWeight: FontWeight.w700, fontSize: 13)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StepRow extends StatelessWidget {
+  final String step;
+  final String title;
+  final String subtitle;
+  final Color color;
+
+  const _StepRow({
+    required this.step,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 28,
+          height: 28,
+          decoration: BoxDecoration(
+            color: color.withAlpha(20),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          alignment: Alignment.center,
+          child: Text(step,
+              style: TextStyle(
+                  color: color,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13)),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 13)),
+              Text(subtitle,
+                  style: TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _FeatureMiniCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+
+  const _FeatureMiniCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border, width: 0.5),
+      ),
+      child: Column(
+        children: [
+          Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              color: color.withAlpha(20),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(height: 6),
+          Text(title,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w700, fontSize: 12)),
+          const SizedBox(height: 1),
+          Text(subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  color: AppColors.textSecondary, fontSize: 10)),
+        ],
       ),
     );
   }

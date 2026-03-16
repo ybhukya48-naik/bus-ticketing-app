@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../providers/auth_provider.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -46,100 +47,153 @@ class _LoginScreenState extends State<LoginScreen> {
     final authProvider = context.watch<AuthProvider>();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned(
-              top: -90,
-              left: -60,
-              child: _BlurBubble(
-                size: 220,
-                colors: const [Color(0x221F8A70), Color(0x140F6B4D)],
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(gradient: AppColors.splashGradient),
+        child: SafeArea(
+          child: Stack(
+            children: [
+              // Decorative circles
+              Positioned(
+                top: -60,
+                right: -40,
+                child: Container(
+                  width: 200,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withAlpha(10),
+                  ),
+                ),
               ),
-            ),
-            Positioned(
-              bottom: -120,
-              right: -80,
-              child: _BlurBubble(
-                size: 260,
-                colors: const [Color(0x22D6A419), Color(0x121F8A70)],
+              Positioned(
+                bottom: -100,
+                left: -60,
+                child: Container(
+                  width: 280,
+                  height: 280,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withAlpha(8),
+                  ),
+                ),
               ),
-            ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  padding: const EdgeInsets.all(18),
-                  child: ConstrainedBox(
-                    constraints:
-                        BoxConstraints(minHeight: constraints.maxHeight - 36),
-                    child: Center(
-                      child: AnimatedOpacity(
-                        duration: const Duration(milliseconds: 350),
-                        opacity: _cardVisible ? 1 : 0,
-                        child: AnimatedSlide(
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.all(18),
+                    child: ConstrainedBox(
+                      constraints:
+                          BoxConstraints(minHeight: constraints.maxHeight - 36),
+                      child: Center(
+                        child: AnimatedOpacity(
                           duration: const Duration(milliseconds: 350),
-                          offset: _cardVisible
-                              ? Offset.zero
-                              : const Offset(0, 0.05),
-                          curve: Curves.easeOutCubic,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 430),
-                            child: Container(
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: const [
-                                  BoxShadow(
-                                      color: Color(0x1A1F2A37),
-                                      blurRadius: 24,
-                                      offset: Offset(0, 10)),
-                                ],
-                              ),
+                          opacity: _cardVisible ? 1 : 0,
+                          child: AnimatedSlide(
+                            duration: const Duration(milliseconds: 350),
+                            offset: _cardVisible
+                                ? Offset.zero
+                                : const Offset(0, 0.05),
+                            curve: Curves.easeOutCubic,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 430),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text('Welcome Back',
+                                  // Logo at top
+                                  Container(
+                                    width: 64,
+                                    height: 64,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: Colors.white,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withAlpha(30),
+                                          blurRadius: 20,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: Container(
+                                      margin: const EdgeInsets.all(6),
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: AppColors.goldGradient,
+                                      ),
+                                      child: const Icon(Icons.directions_bus_filled_rounded,
+                                          color: Colors.white, size: 24),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Text('Transitra',
                                       style: Theme.of(context)
                                           .textTheme
                                           .headlineSmall
                                           ?.copyWith(
-                                              fontWeight: FontWeight.w800)),
-                                  const SizedBox(height: 6),
-                                  const Text(
-                                      'Sign in to continue booking your trips',
-                                      style:
-                                          TextStyle(color: Color(0xFF6A7485))),
-                                  const SizedBox(height: 24),
-                                  _buildModeSelector(),
-                                  const SizedBox(height: 16),
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 260),
-                                    switchInCurve: Curves.easeOut,
-                                    switchOutCurve: Curves.easeIn,
-                                    child: _buildModeContent(authProvider),
-                                  ),
-                                  if (_message != null) ...[
-                                    const SizedBox(height: 12),
-                                    Text(_message!,
-                                        style: const TextStyle(
-                                            color: Color(0xFF374151))),
-                                  ],
-                                  if (authProvider.error != null) ...[
-                                    const SizedBox(height: 8),
-                                    Text(authProvider.error!,
-                                        style:
-                                            const TextStyle(color: Colors.red)),
-                                  ],
-                                  const SizedBox(height: 20),
-                                  const Center(
-                                    child: Text(
-                                      'Terms and Privacy Policy',
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: Color(0xFF8B93A3)),
+                                              fontWeight: FontWeight.w800,
+                                              color: Colors.white,
+                                              letterSpacing: 1)),
+                                  const SizedBox(height: 18),
+                                  // Card
+                                  Container(
+                                    padding: const EdgeInsets.all(20),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color: Colors.black.withAlpha(40),
+                                            blurRadius: 30,
+                                            offset: const Offset(0, 12)),
+                                      ],
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text('Welcome Back',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .headlineSmall
+                                                ?.copyWith(
+                                                    fontWeight: FontWeight.w700)),
+                                        const SizedBox(height: 4),
+                                        const Text(
+                                            'Sign in to continue booking your trips',
+                                            style: TextStyle(
+                                                color: Color(0xFF6A7485), fontSize: 13)),
+                                        const SizedBox(height: 16),
+                                        _buildModeSelector(),
+                                        const SizedBox(height: 12),
+                                        AnimatedSwitcher(
+                                          duration: const Duration(milliseconds: 260),
+                                          switchInCurve: Curves.easeOut,
+                                          switchOutCurve: Curves.easeIn,
+                                          child: _buildModeContent(authProvider),
+                                        ),
+                                        if (_message != null) ...[
+                                          const SizedBox(height: 8),
+                                          Text(_message!,
+                                              style: const TextStyle(
+                                                  color: Color(0xFF374151), fontSize: 12)),
+                                        ],
+                                        if (authProvider.error != null) ...[
+                                          const SizedBox(height: 6),
+                                          Text(authProvider.error!,
+                                              style: const TextStyle(
+                                                  color: Colors.red, fontSize: 12)),
+                                        ],
+                                        const SizedBox(height: 14),
+                                        const Center(
+                                          child: Text(
+                                            'Terms and Privacy Policy',
+                                            style: TextStyle(
+                                                fontSize: 11,
+                                                color: Color(0xFF8B93A3)),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
@@ -149,11 +203,11 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                  ),
-                );
-              },
-            ),
-          ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -161,42 +215,31 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildModeSelector() {
     final items = const [
-      (mode: 0, label: 'Mobile OTP', icon: Icons.sms_outlined),
+      (mode: 0, label: 'OTP', icon: Icons.sms_outlined),
       (mode: 1, label: 'Password', icon: Icons.lock_outline),
       (mode: 2, label: 'Google', icon: Icons.account_circle_outlined),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxWidth < 360;
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF2F4FA),
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: items.map((item) {
-              final selected = _mode == item.mode;
-              final width = compact
-                  ? (constraints.maxWidth - 14) / 2
-                  : (constraints.maxWidth - 20) / 3;
-              return SizedBox(
-                width: width,
-                child: _ModePill(
-                  label: item.label,
-                  icon: item.icon,
-                  selected: selected,
-                  onTap: () => setState(() => _mode = item.mode),
-                ),
-              );
-            }).toList(),
-          ),
-        );
-      },
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F4FF),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Row(
+        children: items.map((item) {
+          final selected = _mode == item.mode;
+          return Expanded(
+            child: _ModePill(
+              label: item.label,
+              icon: item.icon,
+              selected: selected,
+              onTap: () => setState(() => _mode = item.mode),
+            ),
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -214,12 +257,12 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
           if (_otpSent) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 8),
             TextField(
               controller: _otpController,
               keyboardType: TextInputType.number,
@@ -231,18 +274,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 filled: true,
                 fillColor: const Color(0xFFF8FAFF),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                     borderSide: BorderSide.none),
               ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _GradientButton(
             text: authProvider.loading ? 'Please wait...' : 'Send OTP',
             onTap: authProvider.loading ? null : _sendOtp,
           ),
           if (_otpSent) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 8),
             _GradientButton(
               text: 'Login with OTP',
               onTap: authProvider.loading ? null : _verifyOtp,
@@ -265,11 +308,11 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           TextField(
             controller: _passwordController,
             obscureText: true,
@@ -278,32 +321,31 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           _GradientButton(
             text: authProvider.loading ? 'Please wait...' : 'Login',
             onTap: authProvider.loading ? null : _loginWithPassword,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Forgot password flow can be added here.')),
-                );
+                AppNotification.show(context,
+                    message: 'Forgot password flow can be added here.',
+                    type: NotificationType.info);
               },
-              child: const Text('Forgot Password'),
+              child: const Text('Forgot Password', style: TextStyle(fontSize: 12)),
             ),
           ),
-          const SizedBox(height: 12),
-          const Text('Create account',
-              style: TextStyle(fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
+          const Text('Create account',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          const SizedBox(height: 6),
           TextField(
             controller: _signupNameController,
             decoration: InputDecoration(
@@ -311,11 +353,11 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TextField(
             controller: _usernameController,
             decoration: InputDecoration(
@@ -323,11 +365,11 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TextField(
             controller: _emailController,
             decoration: InputDecoration(
@@ -335,11 +377,11 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TextField(
             controller: _signupPasswordController,
             obscureText: true,
@@ -348,11 +390,11 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           TextField(
             controller: _signupPhoneController,
             decoration: InputDecoration(
@@ -360,16 +402,16 @@ class _LoginScreenState extends State<LoginScreen> {
               filled: true,
               fillColor: const Color(0xFFF8FAFF),
               border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(10),
                   borderSide: BorderSide.none),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           OutlinedButton(
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(50),
+              minimumSize: const Size.fromHeight(44),
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
+                  borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: authProvider.loading ? null : _registerWithPassword,
             child: const Text('Create Account'),
@@ -508,30 +550,33 @@ class _ModePill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: selected ? Colors.white : Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(8),
+      elevation: selected ? 1 : 0,
+      shadowColor: Colors.black.withAlpha(15),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(8),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(icon,
-                  size: 16,
+                  size: 14,
                   color: selected
-                      ? AppColors.primaryGreen
+                      ? AppColors.primaryNavy
                       : const Color(0xFF5C667A)),
-              const SizedBox(width: 6),
+              const SizedBox(width: 5),
               Flexible(
                 child: Text(
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
                     color: selected
-                        ? const Color(0xFF1E293B)
+                        ? AppColors.primaryNavy
                         : const Color(0xFF3F4B63),
                   ),
                 ),
@@ -555,26 +600,25 @@ class _GradientButton extends StatelessWidget {
     final disabled = onTap == null;
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(10),
       child: Ink(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           gradient: disabled
               ? const LinearGradient(
                   colors: [Color(0xFFBDBDBD), Color(0xFFBDBDBD)])
-              : const LinearGradient(
-                  colors: [AppColors.primaryGreen, AppColors.highlightTeal]),
+              : AppColors.brandGradient,
         ),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           child: SizedBox(
-            height: 52,
+            height: 44,
             child: Center(
               child: Text(
                 text,
                 style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w700),
+                    color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
               ),
             ),
           ),
@@ -594,25 +638,25 @@ class _GoogleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(10),
       elevation: 1,
       shadowColor: const Color(0x22000000),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
-          height: 54,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(color: const Color(0xFFE2E7F0)),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                width: 26,
-                height: 26,
+                width: 24,
+                height: 24,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -623,43 +667,18 @@ class _GoogleButton extends StatelessWidget {
                   'G',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
-                    fontSize: 15,
+                    fontSize: 14,
                     color: Color(0xFF4285F4),
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 8),
               Text(
                 loading ? 'Please wait...' : 'Continue with Google',
                 style: const TextStyle(
-                    fontWeight: FontWeight.w600, color: Color(0xFF1F2937)),
+                    fontWeight: FontWeight.w600, fontSize: 13, color: Color(0xFF1F2937)),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BlurBubble extends StatelessWidget {
-  final double size;
-  final List<Color> colors;
-
-  const _BlurBubble({required this.size, required this.colors});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: colors,
           ),
         ),
       ),

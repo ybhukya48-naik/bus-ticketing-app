@@ -37,16 +37,16 @@ class _TicketScreenState extends State<TicketScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('E-Ticket')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Booking ID: ${_ticket!['booking_id']}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
+                  Text('Booking ID: ${_ticket!['booking_id']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
                   Text('Bus: ${_ticket!['bus_number'] ?? '--'} • ${_ticket!['bus_type'] ?? '--'}'),
                   Text('Operator: ${_ticket!['operator_name'] ?? '--'}'),
                   const SizedBox(height: 6),
@@ -57,7 +57,7 @@ class _TicketScreenState extends State<TicketScreen> {
                   const SizedBox(height: 6),
                   Text('Boarding: ${_ticket!['boarding_stop'] ?? '--'} (${_ticket!['boarding_address'] ?? '--'})'),
                   Text('Dropping: ${_ticket!['dropping_stop'] ?? '--'} (${_ticket!['dropping_address'] ?? '--'})'),
-                  const Divider(height: 18),
+                  const Divider(height: 12),
                   Text('Fare: INR ${_ticket!['base_fare'] ?? _ticket!['total_fare'] ?? '--'}'),
                   Text('Platform Fee: INR ${_ticket!['platform_fee'] ?? 0}'),
                   Text('GST: INR ${_ticket!['gst_amount'] ?? 0}'),
@@ -69,15 +69,15 @@ class _TicketScreenState extends State<TicketScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           Card(
             child: Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Passengers', style: TextStyle(fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
+                  const Text('Passengers', style: TextStyle(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 6),
                   ...(((_ticket!['passengers'] as List<dynamic>? ?? const [])).map((p) {
                     final passenger = Map<String, dynamic>.from(p as Map);
                     return Padding(
@@ -92,7 +92,7 @@ class _TicketScreenState extends State<TicketScreen> {
           const SizedBox(height: 14),
           if ((_ticket!['ticket_qr_data'] ?? '').toString().isNotEmpty)
             SelectableText(_ticket!['ticket_qr_data'].toString(), maxLines: 4),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           ElevatedButton(onPressed: () => context.go('/home'), child: const Text('Back to Home')),
         ],
       ),

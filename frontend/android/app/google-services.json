@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "145963701696",
+    "project_id": "bussapp-490403",
+    "storage_bucket": "bussapp-490403.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:145963701696:android:XXXXXXXXXXXXXXXXXXXXXXXX",
+        "android_client_info": {
+          "package_name": "com.example.bussapp_frontend"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "145963701696-2vs083v18cass7t2qk9ptac9tfkpsnml.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD_XXXXXXXXXXXXXXXXXXXXXXXXXX"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "145963701696-2vs083v18cass7t2qk9ptac9tfkpsnml.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

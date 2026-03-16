@@ -1,47 +1,54 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color primaryNavy = Color(0xFF1C2F8A);
+  static const Color primaryNavy = Color(0xFF0B1B5C);
   static const Color primaryGreen = primaryNavy;
-  static const Color royalViolet = Color(0xFF2B86F6);
-  static const Color cyanAccent = Color(0xFF3AB5FF);
-  static const Color accentGold = Color(0xFFFFC857);
-  static const Color highlightTeal = cyanAccent;
-  static const Color skyBlue = Color(0xFF169DEB);
-  static const Color travelBlue = Color(0xFF28A9F5);
-  static const Color premiumPurple = royalViolet;
-  static const Color parcelOrange = accentGold;
-  static const Color background = Color(0xFFF4F8FF);
+  static const Color royalViolet = Color(0xFF4A6CF7);
+  static const Color cyanAccent = Color(0xFF38BDF8);
+  static const Color accentGold = Color(0xFFE8A523);
+  static const Color highlightTeal = Color(0xFF06B6D4);
+  static const Color skyBlue = Color(0xFF2196F3);
+  static const Color travelBlue = Color(0xFF3B82F6);
+  static const Color premiumPurple = Color(0xFF6366F1);
+  static const Color parcelOrange = Color(0xFFD97706);
+  static const Color background = Color(0xFFF0F4FF);
   static const Color cardBackground = Color(0xFFFFFFFF);
-  static const Color textPrimary = Color(0xFF17192F);
-  static const Color textSecondary = Color(0xFF5B607E);
-  static const Color success = Color(0xFF6FCF97);
-  static const Color warning = Color(0xFFFFC857);
-  static const Color border = Color(0xFFD9DDF4);
+  static const Color textPrimary = Color(0xFF0F172A);
+  static const Color textSecondary = Color(0xFF64748B);
+  static const Color success = Color(0xFF22C55E);
+  static const Color error = Color(0xFFEF4444);
+  static const Color warning = Color(0xFFF59E0B);
+  static const Color border = Color(0xFFE2E8F0);
 
   static const Color primaryRed = primaryGreen;
 
   static const Gradient heroGradient = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: [primaryNavy, skyBlue],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF0B1B5C), Color(0xFF1E40AF), Color(0xFF3B82F6)],
   );
 
   static const Gradient brandGradient = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: [primaryNavy, skyBlue],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF0B1B5C), Color(0xFF1E40AF)],
   );
 
   static const Gradient splashGradient = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF0B1B5C), Color(0xFF1E3A8A), Color(0xFF1D4ED8)],
+  );
+
+  static const Gradient goldGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFE8A523), Color(0xFFF59E0B), Color(0xFFFBBF24)],
   );
 
   static const Gradient offerGoldGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFD6A419), Color(0xFFF4D35E)],
+    colors: [Color(0xFFB45309), Color(0xFFE8A523)],
   );
 }

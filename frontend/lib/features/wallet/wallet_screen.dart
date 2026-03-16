@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../core/widgets/auth_gate.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/wallet_provider.dart';
@@ -43,19 +44,47 @@ class _WalletScreenState extends State<WalletScreen> {
         appBar: AppBar(title: const Text('Travel Wallet')),
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.account_balance_wallet_outlined,
-                    size: 44, color: AppColors.accentGold),
-                const SizedBox(height: 10),
-                const Text('Login required to access wallet'),
-                const SizedBox(height: 10),
-                ElevatedButton(
-                  onPressed: () =>
-                      ensureLoggedIn(context, actionLabel: 'wallet access'),
-                  child: const Text('Login / Sign Up'),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [AppColors.accentGold.withAlpha(25), AppColors.accentGold.withAlpha(15)],
+                    ),
+                  ),
+                  child: const Icon(Icons.account_balance_wallet_outlined,
+                      size: 36, color: AppColors.accentGold),
+                ),
+                const SizedBox(height: 14),
+                const Text('Sign in to access wallet',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                Text('Add money, earn cashback, and pay faster',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: 200,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppColors.brandGradient,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: ElevatedButton(
+                      onPressed: () =>
+                          ensureLoggedIn(context, actionLabel: 'wallet access'),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.transparent,
+                        shadowColor: Colors.transparent,
+                      ),
+                      child: const Text('Login / Sign Up'),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -81,35 +110,57 @@ class _WalletScreenState extends State<WalletScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Travel Wallet')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           if (provider.loading) const LinearProgressIndicator(),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
                 gradient: AppColors.heroGradient,
-                borderRadius: BorderRadius.circular(18)),
+                borderRadius: BorderRadius.circular(16)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Available Balance',
-                    style: TextStyle(
-                        color: Colors.white70, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withAlpha(30),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(Icons.account_balance_wallet, color: Colors.white, size: 20),
+                    ),
+                    const SizedBox(width: 10),
+                    const Text('Available Balance',
+                        style: TextStyle(
+                            color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 13)),
+                  ],
+                ),
+                const SizedBox(height: 10),
                 Text('INR ${balance.toStringAsFixed(0)}',
                     style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900)),
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.5)),
                 const SizedBox(height: 8),
-                const Text(
-                    'Fast booking payments | Instant refunds | Cashback rewards',
-                    style: TextStyle(color: Color(0xF2FFFFFF))),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(20),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: const Text(
+                      'Fast booking payments | Instant refunds | Cashback rewards',
+                      style: TextStyle(color: Color(0xDDFFFFFF), fontSize: 11)),
+                ),
               ],
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
@@ -119,32 +170,43 @@ class _WalletScreenState extends State<WalletScreen> {
                   child: _BalanceMiniCard(title: 'Redeemable', amount: redeem)),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Text('Recharge options',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [100, 250, 500, 1000]
                 .map(
-                  (amount) => ActionChip(
-                    label: Text('Add INR $amount'),
-                    onPressed: () => _addMoney(provider, amount.toDouble()),
+                  (amount) => GestureDetector(
+                    onTap: () => _addMoney(provider, amount.toDouble()),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      decoration: BoxDecoration(
+                        gradient: AppColors.brandGradient,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text('+ INR $amount',
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13)),
+                    ),
                   ),
                 )
                 .toList(),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 8),
           Text('Recent transactions',
               style: Theme.of(context)
                   .textTheme
                   .titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+                  ?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
           if (provider.history.isEmpty)
             const Card(
               child: Padding(
@@ -177,17 +239,16 @@ class _WalletScreenState extends State<WalletScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text('INR ${amount.toStringAsFixed(0)} added to wallet')),
-      );
+      AppNotification.show(context,
+          message: 'INR ${amount.toStringAsFixed(0)} added to wallet',
+          type: NotificationType.success);
     } catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not add money: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Could not add money: $error',
+          type: NotificationType.error);
     }
   }
 
@@ -221,8 +282,8 @@ class _BalanceMiniCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text('INR ${amount.toStringAsFixed(0)}',
                 style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
                     color: AppColors.accentGold)),
           ],
         ),
@@ -247,7 +308,7 @@ class _TransactionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 6),
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor:
@@ -260,7 +321,7 @@ class _TransactionTile extends StatelessWidget {
         trailing: Text(
           amount,
           style: TextStyle(
-            fontWeight: FontWeight.w800,
+            fontWeight: FontWeight.w700,
             color: positive ? AppColors.success : AppColors.textPrimary,
           ),
         ),

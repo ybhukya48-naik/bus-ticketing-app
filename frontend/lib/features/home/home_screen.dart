@@ -8,8 +8,10 @@ import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
 import '../../core/services/mobility_hub_api_service.dart';
 import '../../core/services/parcel_api_service.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../core/widgets/auth_gate.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/wallet_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -38,92 +40,206 @@ class _HomeScreenState extends State<HomeScreen> {
     destination = AppSession.destination;
     date = AppSession.journeyDate;
     _loadHubData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (AppSession.userToken != null) {
+        context.read<WalletProvider>().load();
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     context.watch<AuthProvider>();
-    final wallet = AppSession.userWalletBalance?.toStringAsFixed(0) ?? '0';
+    final walletProvider = context.watch<WalletProvider>();
+    final walletData = walletProvider.wallet;
+    final wallet = walletData != null
+        ? (double.tryParse(walletData['balance']?.toString() ?? '0') ?? 0).toStringAsFixed(0)
+        : AppSession.userWalletBalance?.toStringAsFixed(0) ?? '0';
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.zero,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: AppColors.brandGradient,
+          // Colorful gradient header
+          Container(
+            decoration: const BoxDecoration(
+              gradient: AppColors.heroGradient,
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(24),
+                bottomRight: Radius.circular(24),
+              ),
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withAlpha(25), blurRadius: 8),
+                        ],
+                      ),
+                      padding: const EdgeInsets.all(4),
+                      child: Container(
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: AppColors.goldGradient,
+                        ),
+                        child: const Icon(Icons.directions_bus_filled_rounded,
+                            color: Colors.white, size: 20),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Transitra',
+                        style: Theme.of(context)
+                            .textTheme
+                            .headlineSmall
+                            ?.copyWith(fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 0.5),
+                      ),
+                    ),
+                  ],
                 ),
-                padding: const EdgeInsets.all(5),
-                child: const DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
+                const SizedBox(height: 4),
+                Text(
+                  'Smart Travel. Seamless Logistics.',
+                  style: TextStyle(
+                    color: Colors.white.withAlpha(200),
+                    fontSize: 13,
                   ),
-                  child: Icon(Icons.directions_bus_filled_rounded,
-                      color: AppColors.primaryNavy, size: 28),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Transitra',
-                  style: Theme.of(context)
-                      .textTheme
-                      .headlineSmall
-                      ?.copyWith(fontWeight: FontWeight.w900),
-                ),
-              ),
-            ],
+                const SizedBox(height: 14),
+                // Wallet banner or Login/Signup buttons
+                if (AppSession.userToken != null)
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: Colors.white.withAlpha(25),
+                      border: Border.all(color: Colors.white.withAlpha(40)),
+                    ),
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Icon(Icons.account_balance_wallet, color: AppColors.accentGold, size: 16),
+                                const SizedBox(width: 6),
+                                Text('Travel Wallet',
+                                    style: TextStyle(
+                                        color: Colors.white.withAlpha(200), fontWeight: FontWeight.w600, fontSize: 12)),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            Text('Fast checkout & cashback',
+                                style: TextStyle(color: Colors.white.withAlpha(140), fontSize: 11)),
+                          ],
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            gradient: AppColors.goldGradient,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text('INR $wallet',
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800)),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => context.push('/login'),
+                          icon: const Icon(Icons.login, size: 18),
+                          label: const Text('Login'),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.white,
+                            side: const BorderSide(color: Colors.white70),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: ElevatedButton.icon(
+                          onPressed: () => context.push('/login?mode=signup'),
+                          icon: const Icon(Icons.person_add, size: 18),
+                          label: const Text('Sign Up'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.accentGold,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            'Smart Travel. Seamless Logistics.',
-            style: Theme.of(context)
-                .textTheme
-                .bodyMedium
-                ?.copyWith(color: AppColors.textSecondary),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const _ModeTabs(),
+                const SizedBox(height: 10),
+                _travelSearchCard()
+                    .animate()
+                    .fadeIn(duration: 350.ms)
+                    .slideY(begin: 0.06, end: 0),
+                const SizedBox(height: 10),
+                const _SectionTitle('Service Categories'),
+                const SizedBox(height: 6),
+                _ServiceGrid(onSelect: _onServiceTap),
+                const SizedBox(height: 10),
+                const _SectionTitle('Offers & Promotions'),
+                const SizedBox(height: 6),
+                _OfferCarousel(offers: _offers, onOfferTap: _onOfferTap),
+                const SizedBox(height: 10),
+                const _SectionTitle('Parcel & Logistics'),
+                const SizedBox(height: 6),
+                _ParcelCard(
+                    onBook: _openParcelBookingDialog,
+                    onTrack: _openParcelTrackDialog),
+                const SizedBox(height: 10),
+                const _SectionTitle('Local Business Ads'),
+                const SizedBox(height: 6),
+                _BusinessAdsSection(ads: _ads, onExplore: _openAdDetails),
+                const SizedBox(height: 10),
+                const _SectionTitle('Hotel Deals'),
+                const SizedBox(height: 6),
+                _HotelDealsSection(hotels: _hotels, onBook: _openHotelDeal),
+                const SizedBox(height: 10),
+                const _SectionTitle('Travel Partnerships'),
+                const SizedBox(height: 6),
+                const _PartnerRow(),
+                const SizedBox(height: 7),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          _WalletBanner(balance: wallet),
-          const SizedBox(height: 14),
-          const _ModeTabs(),
-          const SizedBox(height: 14),
-          _travelSearchCard()
-              .animate()
-              .fadeIn(duration: 350.ms)
-              .slideY(begin: 0.06, end: 0),
-          const SizedBox(height: 14),
-          const _SectionTitle('Service Categories'),
-          const SizedBox(height: 8),
-          _ServiceGrid(onSelect: _onServiceTap),
-          const SizedBox(height: 14),
-          const _SectionTitle('Offers & Promotions'),
-          const SizedBox(height: 8),
-          _OfferCarousel(offers: _offers, onOfferTap: _onOfferTap),
-          const SizedBox(height: 14),
-          const _SectionTitle('Parcel & Logistics'),
-          const SizedBox(height: 8),
-          _ParcelCard(
-              onBook: _openParcelBookingDialog,
-              onTrack: _openParcelTrackDialog),
-          const SizedBox(height: 14),
-          const _SectionTitle('Local Business Ads'),
-          const SizedBox(height: 8),
-          _BusinessAdsSection(ads: _ads, onExplore: _openAdDetails),
-          const SizedBox(height: 14),
-          const _SectionTitle('Hotel Deals'),
-          const SizedBox(height: 8),
-          _HotelDealsSection(hotels: _hotels, onBook: _openHotelDeal),
-          const SizedBox(height: 14),
-          const _SectionTitle('Travel Partnerships'),
-          const SizedBox(height: 8),
-          const _PartnerRow(),
-          const SizedBox(height: 10),
         ],
       ),
     );
@@ -132,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _travelSearchCard() {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -140,8 +256,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 10),
+                    ?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 7),
             Stack(
               children: [
                 Column(
@@ -164,7 +280,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         setState(() => source = AppSession.source);
                       },
                     ),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 7),
                     _FieldTile(
                       label: 'To',
                       value: destination,
@@ -199,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 7),
             _FieldTile(
               label: 'Journey Date',
               value: date,
@@ -217,7 +333,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               },
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 7),
             _FieldTile(
               label: 'Passengers',
               value: '$passengers Passenger${passengers == 1 ? '' : 's'}',
@@ -235,8 +351,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 10),
+                                ?.copyWith(fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 7),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -251,7 +367,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: Theme.of(context)
                                     .textTheme
                                     .headlineSmall
-                                    ?.copyWith(fontWeight: FontWeight.w900)),
+                                    ?.copyWith(fontWeight: FontWeight.w800)),
                             IconButton(
                               onPressed: passengers >= 6
                                   ? null
@@ -278,13 +394,13 @@ class _HomeScreenState extends State<HomeScreen> {
               subtitle: const Text('Show safer boarding and travel options'),
               contentPadding: EdgeInsets.zero,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             SizedBox(
               width: double.infinity,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: AppColors.brandGradient,
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: ElevatedButton.icon(
                   onPressed: _findBuses,
@@ -297,10 +413,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             if (AppSession.recentRoutes.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 7),
               Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 6,
+                runSpacing: 6,
                 children: AppSession.recentRoutes.map((route) {
                   final from = route['source'] ?? '';
                   final to = route['destination'] ?? '';
@@ -364,9 +480,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _onOfferTap(Map<String, dynamic> offer) {
     final title = offer['title']?.toString() ?? 'Offer';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$title applied. Search buses to continue.')),
-    );
+    AppNotification.show(context,
+        message: '$title applied. Search buses to continue.',
+        type: NotificationType.success);
     _findBuses();
   }
 
@@ -387,7 +503,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w900)),
+                    ?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             Text(description),
             const SizedBox(height: 6),
@@ -404,10 +520,9 @@ class _HomeScreenState extends State<HomeScreen> {
       context.push('/parcel');
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-          content: Text('${item.title} selected. Showing available buses.')),
-    );
+    AppNotification.show(context,
+        message: '${item.title} selected. Showing available buses.',
+        type: NotificationType.info);
     _findBuses();
   }
 
@@ -428,7 +543,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w900)),
+                    ?.copyWith(fontWeight: FontWeight.w800)),
             const SizedBox(height: 6),
             Text('Location: $location'),
             const SizedBox(height: 4),
@@ -439,10 +554,9 @@ class _HomeScreenState extends State<HomeScreen> {
               child: ElevatedButton(
                 onPressed: () {
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                        content: Text('Hotel booking initiated for $name')),
-                  );
+                  AppNotification.show(context,
+                      message: 'Hotel booking initiated for $name',
+                      type: NotificationType.success);
                 },
                 child: const Text('Book Stay'),
               ),
@@ -476,21 +590,21 @@ class _HomeScreenState extends State<HomeScreen> {
               TextField(
                   controller: senderCtrl,
                   decoration: const InputDecoration(labelText: 'Sender Name')),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               TextField(
                   controller: receiverCtrl,
                   decoration:
                       const InputDecoration(labelText: 'Receiver Name')),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               TextField(
                   controller: pickupCtrl,
                   decoration:
                       const InputDecoration(labelText: 'Pickup Location')),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               TextField(
                   controller: destinationCtrl,
                   decoration: const InputDecoration(labelText: 'Destination')),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               TextField(
                   controller: weightCtrl,
                   keyboardType:
@@ -539,16 +653,16 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       final parcelId = booking['parcel_id']?.toString() ?? 'N/A';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Parcel booked successfully. ID: $parcelId')),
-      );
+      AppNotification.show(context,
+          message: 'Parcel booked successfully. ID: $parcelId',
+          type: NotificationType.success);
     } catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Parcel booking failed: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Parcel booking failed: $error',
+          type: NotificationType.error);
     }
   }
 
@@ -584,16 +698,16 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
       final status = result['tracking_status']?.toString() ?? 'unknown';
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Parcel $parcelId status: $status')),
-      );
+      AppNotification.show(context,
+          message: 'Parcel $parcelId status: $status',
+          type: NotificationType.info);
     } catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Tracking failed: $error')),
-      );
+      AppNotification.show(context,
+          message: 'Tracking failed: $error',
+          type: NotificationType.error);
     }
   }
 
@@ -602,7 +716,8 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final enabled = await Geolocator.isLocationServiceEnabled();
       if (!enabled) {
-        _showLocateMessage('Location services are disabled');
+        _showLocateMessage('Location services are disabled',
+            type: NotificationType.warning);
         return;
       }
 
@@ -612,7 +727,8 @@ class _HomeScreenState extends State<HomeScreen> {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        _showLocateMessage('Location permission denied');
+        _showLocateMessage('Location permission denied',
+            type: NotificationType.warning);
         return;
       }
 
@@ -623,7 +739,8 @@ class _HomeScreenState extends State<HomeScreen> {
       _showLocateMessage('Detected nearest city: $nearest');
     } catch (_) {
       _showLocateMessage(
-          'Could not detect location, please choose city manually');
+          'Could not detect location, please choose city manually',
+          type: NotificationType.warning);
     } finally {
       if (mounted) {
         setState(() => _locating = false);
@@ -656,48 +773,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return bestCity;
   }
 
-  void _showLocateMessage(String text) {
+  void _showLocateMessage(String text,
+      {NotificationType type = NotificationType.info}) {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
-  }
-}
-
-class _WalletBanner extends StatelessWidget {
-  final String balance;
-
-  const _WalletBanner({required this.balance});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: AppColors.heroGradient),
-      padding: const EdgeInsets.all(14),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          const Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Travel Wallet',
-                  style: TextStyle(
-                      color: Colors.white70, fontWeight: FontWeight.w700)),
-              SizedBox(height: 3),
-              Text('Fast checkout, cashback, and refund tracking',
-                  style: TextStyle(color: Colors.white, fontSize: 12)),
-            ],
-          ),
-          Text('INR $balance',
-              style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900)),
-        ],
-      ),
-    );
+    AppNotification.show(context, message: text, type: type);
   }
 }
 
@@ -708,7 +789,7 @@ class _ModeTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     const tabs = ['Buses', 'Parcel', 'Hotels'];
     return SizedBox(
-      height: 40,
+      height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemBuilder: (_, index) {
@@ -728,16 +809,15 @@ class _ModeTabs extends StatelessWidget {
                 return;
               }
               if (tabs[index] == 'Hotels') {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Open Hotel Deals section below')),
-                );
+                AppNotification.show(context,
+                    message: 'Open Hotel Deals section below',
+                    type: NotificationType.info);
                 return;
               }
             },
           );
         },
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, __) => const SizedBox(width: 6),
         itemCount: tabs.length,
       ),
     );
@@ -763,12 +843,12 @@ class _FieldTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(10),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: AppColors.border),
         ),
         child: Row(
@@ -788,7 +868,7 @@ class _FieldTile extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                          ?.copyWith(fontWeight: FontWeight.w700)),
                 ],
               ),
             ),
@@ -811,7 +891,7 @@ class _SectionTitle extends StatelessWidget {
         style: Theme.of(context)
             .textTheme
             .titleLarge
-            ?.copyWith(fontWeight: FontWeight.w800));
+            ?.copyWith(fontWeight: FontWeight.w700));
   }
 }
 
@@ -867,9 +947,9 @@ class _ServiceGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        childAspectRatio: 1.1,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
+        childAspectRatio: 1.25,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
       ),
       itemBuilder: (_, index) {
         final item = services[index];
@@ -906,7 +986,7 @@ class _AnimatedServiceCardState extends State<_AnimatedServiceCard> {
         scale: _pressed ? 0.97 : 1,
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
             gradient: LinearGradient(colors: widget.item.colors),
             boxShadow: const [
               BoxShadow(
@@ -915,7 +995,7 @@ class _AnimatedServiceCardState extends State<_AnimatedServiceCard> {
                   offset: Offset(0, 4)),
             ],
           ),
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -926,11 +1006,11 @@ class _AnimatedServiceCardState extends State<_AnimatedServiceCard> {
               const Spacer(),
               Text(widget.item.title,
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w800)),
+                      color: Colors.white, fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
               Text(widget.item.subtitle,
                   style:
-                      const TextStyle(color: Color(0xE6FFFFFF), fontSize: 12)),
+                      const TextStyle(color: Color(0xE6FFFFFF), fontSize: 11)),
             ],
           ),
         ),
@@ -971,7 +1051,7 @@ class _OfferCarousel extends StatelessWidget {
           ];
 
     return SizedBox(
-      height: 176,
+      height: 148,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: cards.length,
@@ -980,10 +1060,10 @@ class _OfferCarousel extends StatelessWidget {
           final offer = cards[i];
           final gradientColors = _offerPalette(i);
           return Container(
-            width: 280,
-            padding: const EdgeInsets.all(14),
+            width: 260,
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(12),
                 gradient: LinearGradient(colors: gradientColors)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -992,12 +1072,12 @@ class _OfferCarousel extends StatelessWidget {
                   i == 1 ? Icons.stars_rounded : Icons.directions_bus_filled,
                   color: Colors.white,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(offer['title']?.toString() ?? 'Offer',
                     style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 18),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 4),
@@ -1007,7 +1087,7 @@ class _OfferCarousel extends StatelessWidget {
                     overflow: TextOverflow.ellipsis),
                 const Spacer(),
                 SizedBox(
-                  height: 34,
+                  height: 30,
                   child: ElevatedButton(
                     onPressed: () => onOfferTap(offer),
                     style: ElevatedButton.styleFrom(
@@ -1037,18 +1117,18 @@ class _ParcelCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
                     color: const Color(0xFFFFE8D6),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(8),
                   ),
                   child: const Icon(Icons.inventory_2_outlined,
                       color: AppColors.parcelOrange),
@@ -1059,11 +1139,11 @@ class _ParcelCard extends StatelessWidget {
                       style: Theme.of(context)
                           .textTheme
                           .titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
+                          ?.copyWith(fontWeight: FontWeight.w700)),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               'Monetize cargo capacity by sending and tracking shipments through the Transitra route network.',
               style: Theme.of(context)
@@ -1071,13 +1151,13 @@ class _ParcelCard extends StatelessWidget {
                   .bodyMedium
                   ?.copyWith(color: AppColors.textSecondary),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 7),
             Row(
               children: [
                 Expanded(
                     child: ElevatedButton(
                         onPressed: onBook, child: const Text('Book Parcel'))),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Expanded(
                     child: OutlinedButton(
                         onPressed: onTrack,
@@ -1133,7 +1213,7 @@ class _BusinessAdsSection extends StatelessWidget {
                       : Icons.storefront_outlined;
 
           return Card(
-            margin: const EdgeInsets.only(bottom: 10),
+            margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: CircleAvatar(
                 backgroundColor: const Color(0xFFE8F1FD),
@@ -1185,20 +1265,18 @@ class _PartnerRow extends StatelessWidget {
                   return;
                 }
                 if (entry.$1 == 'Hotels') {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content:
-                            Text('Scroll to Hotel Deals and book your stay')),
-                  );
+                  AppNotification.show(context,
+                      message: 'Scroll to Hotel Deals and book your stay',
+                      type: NotificationType.info);
                   return;
                 }
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('${entry.$1} offers are active now')),
-                );
+                AppNotification.show(context,
+                    message: '${entry.$1} offers are active now',
+                    type: NotificationType.info);
               },
               child: Padding(
                 padding:
-                    const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
                 child: Column(
                   children: [
                     Icon(entry.$2, color: colors[index]),
@@ -1244,7 +1322,7 @@ class _HotelDealsSection extends StatelessWidget {
     return Column(
       children: cards.map((hotel) {
         return Card(
-          margin: const EdgeInsets.only(bottom: 10),
+          margin: const EdgeInsets.only(bottom: 8),
           child: ListTile(
             leading: const CircleAvatar(
               backgroundColor: Color(0xFFEAF0FF),

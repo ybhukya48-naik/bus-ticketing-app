@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/services/app_session.dart';
 import '../../core/widgets/auth_gate.dart';
+import '../../core/widgets/app_notification.dart';
 import '../../providers/booking_provider.dart';
 
 class PassengerDetailsScreen extends StatefulWidget {
@@ -26,7 +27,7 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Passenger Details')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
         children: [
           Card(
             child: ListTile(
@@ -38,16 +39,16 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
               isThreeLine: true,
             ),
           ),
-          const SizedBox(height: 12),
-          Text('Contact Details', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
+          Text('Contact Details', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 7),
           TextField(controller: _emailController, decoration: const InputDecoration(labelText: 'Email')),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           TextField(controller: _phoneController, decoration: const InputDecoration(labelText: 'Phone Number')),
-          const SizedBox(height: 14),
-          Text('Passenger', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 10),
+          Text('Passenger', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
           if (AppSession.savedPassengers.isNotEmpty) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -68,9 +69,9 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
               }).toList(),
             ),
           ],
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Full Name')),
-          const SizedBox(height: 10),
+          const SizedBox(height: 7),
           Row(
             children: [
               Expanded(child: TextField(controller: _ageController, decoration: const InputDecoration(labelText: 'Age'))),
@@ -94,15 +95,15 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 10),
           const Card(
             child: Padding(
-              padding: EdgeInsets.all(12),
+              padding: EdgeInsets.all(10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Add-ons', style: TextStyle(fontWeight: FontWeight.w800)),
-                  SizedBox(height: 8),
+                  Text('Add-ons', style: TextStyle(fontWeight: FontWeight.w700)),
+                  SizedBox(height: 6),
                   CheckboxListTile(value: true, onChanged: null, title: Text('Travel insurance')),
                   CheckboxListTile(value: true, onChanged: null, title: Text('Trip Assured')),
                 ],
@@ -112,7 +113,7 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
         ],
       ),
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(10),
         decoration: const BoxDecoration(color: Colors.white, boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)]),
         child: Row(
           children: [
@@ -158,9 +159,7 @@ class _PassengerDetailsScreenState extends State<PassengerDetailsScreen> {
           return;
         }
         if (!ok) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Unable to create booking. Try again.')),
-          );
+          AppNotification.show(context, message: 'Unable to create booking. Try again.', type: NotificationType.error);
       }
       context.push('/payment');
     } finally {
