@@ -243,6 +243,32 @@ class _WalletScreenState extends State<WalletScreen> {
           message: 'INR ${amount.toStringAsFixed(0)} added to wallet',
           type: NotificationType.success);
     } catch (error) {
+      final requiresLogin = error.toString().toLowerCase().contains('session expired') ||
+          error.toString().toLowerCase().contains('401');
+      if (requiresLogin) {
+        final ok = await ensureLoggedIn(context, actionLabel: 'wallet top-up');
+        if (!mounted || !ok) {
+          return;
+        }
+        try {
+          await provider.addMoney(amount);
+          if (!mounted) {
+            return;
+          }
+          AppNotification.show(context,
+              message: 'INR ${amount.toStringAsFixed(0)} added to wallet',
+              type: NotificationType.success);
+          return;
+        } catch (retryError) {
+          if (!mounted) {
+            return;
+          }
+          AppNotification.show(context,
+              message: 'Could not add money: $retryError',
+              type: NotificationType.error);
+          return;
+        }
+      }
       if (!mounted) {
         return;
       }

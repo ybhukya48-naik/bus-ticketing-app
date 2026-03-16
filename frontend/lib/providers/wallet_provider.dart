@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:dio/dio.dart';
 
 import '../core/services/app_session.dart';
+import '../core/services/secure_storage_service.dart';
 import '../services/api_service.dart';
 
 class WalletProvider extends ChangeNotifier {
@@ -40,6 +42,11 @@ class WalletProvider extends ChangeNotifier {
       wallet = await _api.wallet.balance(token);
       history = await _api.wallet.history(token);
       _syncSessionBalance();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await _clearSessionToken();
+      }
+      rethrow;
     } finally {
       loading = false;
       notifyListeners();
@@ -58,9 +65,29 @@ class WalletProvider extends ChangeNotifier {
       wallet = await _api.wallet.balance(token);
       history = await _api.wallet.history(token);
       _syncSessionBalance();
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        await _clearSessionToken();
+        throw Exception('Session expired. Please login again.');
+      }
+      rethrow;
     } finally {
       loading = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _clearSessionToken() async {
+    AppSession.userToken = null;
+    AppSession.userId = null;
+    AppSession.userName = null;
+    AppSession.userEmail = null;
+    AppSession.userPhone = null;
+    AppSession.userPhotoUrl = null;
+    AppSession.username = null;
+    AppSession.userCity = null;
+    AppSession.userWalletBalance = null;
+    await SecureStorageService.clearUserToken();
+    clear();
   }
 }

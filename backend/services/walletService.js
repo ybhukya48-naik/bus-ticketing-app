@@ -62,6 +62,14 @@ async function addMoney({ userId, amount }) {
   try {
     await client.query('BEGIN');
 
+    // Ensure wallet exists before top-up to avoid false 404s on first credit.
+    await client.query(
+      `INSERT INTO wallets (user_id, balance, promotional_balance, redeemable_balance)
+       VALUES ($1, 0, 0, 0)
+       ON CONFLICT (user_id) DO NOTHING`,
+      [userId]
+    );
+
     const walletResult = await client.query(
       'SELECT * FROM wallets WHERE user_id = $1 FOR UPDATE',
       [userId]
