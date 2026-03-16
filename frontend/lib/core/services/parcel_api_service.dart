@@ -57,7 +57,7 @@ class ParcelApiService {
   }
 
   Future<Map<String, dynamic>> bookParcel({
-    required String token,
+    String? token,
     required String senderName,
     required String receiverName,
     required String pickupLocation,
@@ -77,7 +77,9 @@ class ParcelApiService {
         'busRoute': busRoute,
         'price': price,
       },
-      options: Options(headers: {'Authorization': 'Bearer $token'}),
+      options: token != null && token.trim().isNotEmpty
+          ? Options(headers: {'Authorization': 'Bearer $token'})
+          : null,
     );
     return Map<String, dynamic>.from(response.data as Map);
   }

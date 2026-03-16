@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -91,7 +94,7 @@ class _TicketScreenState extends State<TicketScreen> {
           ),
           const SizedBox(height: 14),
           if ((_ticket!['ticket_qr_data'] ?? '').toString().isNotEmpty)
-            SelectableText(_ticket!['ticket_qr_data'].toString(), maxLines: 4),
+            _TicketQrWidget(dataUrl: _ticket!['ticket_qr_data'].toString()),
           const SizedBox(height: 7),
           ElevatedButton(onPressed: () => context.go('/home'), child: const Text('Back to Home')),
         ],
@@ -114,6 +117,48 @@ class _TicketScreenState extends State<TicketScreen> {
       setState(() {
         _error = 'Ticket not found';
       });
+    }
+  }
+}
+
+class _TicketQrWidget extends StatelessWidget {
+  final String dataUrl;
+
+  const _TicketQrWidget({required this.dataUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _decodeDataUrl(dataUrl);
+    if (bytes == null) {
+      return SelectableText(dataUrl, maxLines: 4);
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          children: [
+            const Text('Boarding QR', style: TextStyle(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.memory(bytes, width: 220, height: 220, fit: BoxFit.cover),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Uint8List? _decodeDataUrl(String value) {
+    final index = value.indexOf(',');
+    if (!value.startsWith('data:image') || index <= 0 || index >= value.length - 1) {
+      return null;
+    }
+    try {
+      return base64Decode(value.substring(index + 1));
+    } catch (_) {
+      return null;
     }
   }
 }

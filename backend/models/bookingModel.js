@@ -61,6 +61,7 @@ async function getBookingsByUserId(userId) {
       b.total_fare,
       b.status,
       b.ticket_url,
+      b.ticket_qr_data,
       b.platform_fee,
       b.gst_amount,
       b.tac_amount,

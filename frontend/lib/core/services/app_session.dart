@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 class AppSession {
   static String? userToken;
   static String? userId;
@@ -33,6 +35,11 @@ class AppSession {
     {'source': 'Warangal', 'destination': 'Hyderabad'},
     {'source': 'Hyderabad', 'destination': 'Warangal'},
   ];
+  static final ValueNotifier<int?> homeTabRequest = ValueNotifier<int?>(null);
+
+  static void requestHomeTab(int index) {
+    homeTabRequest.value = index;
+  }
 
   static void addRecentRoute(String sourceCity, String destinationCity) {
     final src = sourceCity.trim();

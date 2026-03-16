@@ -7,13 +7,13 @@ const {
   listUserParcels,
   updateParcelStatus,
 } = require('../controllers/parcelController');
-const { authMiddleware, requireRole } = require('../middlewares/authMiddleware');
+const { authMiddleware, optionalAuthMiddleware, requireRole } = require('../middlewares/authMiddleware');
 
 const router = express.Router();
 
 router.post('/pricing', estimateParcelPricing);
 router.get('/track/:parcelId', trackParcel);
-router.post('/book', authMiddleware, createParcelBooking);
+router.post('/book', optionalAuthMiddleware, createParcelBooking);
 router.get('/user', authMiddleware, listUserParcels);
 router.patch('/:parcelId/status', authMiddleware, requireRole('admin'), updateParcelStatus);
 

@@ -13,7 +13,7 @@ async function createParcelBooking(req, res, next) {
   try {
     const result = await parcelService.createParcelBooking({
       ...req.body,
-      userId: req.user.id,
+      userId: req.user?.id ?? null,
     });
     res.status(201).json(result);
   } catch (error) {

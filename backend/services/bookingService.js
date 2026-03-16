@@ -7,6 +7,7 @@ const {
   cancelBookingByBookingId,
 } = require('../models/bookingModel');
 const { calculateFareBreakdown } = require('./pricingService');
+const { generateTicketForBooking } = require('./ticketService');
 
 async function createBooking({ userId, scheduleId, boardingPointId, droppingPointId, seats, passengers, totalFare }) {
   if (!Array.isArray(seats) || seats.length === 0) {
@@ -102,6 +103,13 @@ async function createBooking({ userId, scheduleId, boardingPointId, droppingPoin
     });
 
     await client.query('COMMIT');
+
+    try {
+      await generateTicketForBooking(booking.booking_id);
+    } catch (_) {
+      // Do not fail booking creation if QR generation fails transiently.
+    }
+
     return booking;
   } catch (error) {
     await client.query('ROLLBACK');

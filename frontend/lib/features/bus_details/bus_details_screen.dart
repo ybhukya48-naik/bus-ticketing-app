@@ -33,7 +33,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
     final fare = _details?['fare_inr']?.toString() ??
         _details?['base_fare']?.toString() ??
         '-';
-    final distance = _details?['distance_km']?.toString() ?? '-';
+    final distance = _distanceKmLabel(_details?['distance_km']);
     final seatsLeft = _details?['seats_available']?.toString() ?? '-';
     final busNumber =
         (_details?['bus_number'] ?? _details?['bus_id'] ?? 'N/A').toString();
@@ -115,7 +115,7 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
                             const SizedBox(width: 8),
                             Expanded(
                                 child: _FactTile(
-                                    label: 'Distance', value: '$distance km')),
+                                label: 'Distance', value: distance)),
                             const SizedBox(width: 8),
                             Expanded(
                                 child: _FactTile(
@@ -260,6 +260,17 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
       return '--:--';
     }
     return iso.substring(11, 16);
+  }
+
+  String _distanceKmLabel(dynamic value) {
+    final parsed = double.tryParse(value?.toString() ?? '');
+    if (parsed == null || parsed <= 0) {
+      return '0 km';
+    }
+    if (parsed == parsed.roundToDouble()) {
+      return '${parsed.toInt()} km';
+    }
+    return '${parsed.toStringAsFixed(1)} km';
   }
 }
 

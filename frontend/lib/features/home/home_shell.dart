@@ -24,6 +24,17 @@ class _HomeShellState extends State<HomeShell> {
   int _currentIndex = 0;
   Timer? _nudgeTimer;
 
+  void _handleTabRequest() {
+    final requested = AppSession.homeTabRequest.value;
+    if (requested == null || requested < 0 || requested > 4) {
+      return;
+    }
+    if (_currentIndex != requested) {
+      setState(() => _currentIndex = requested);
+    }
+    AppSession.homeTabRequest.value = null;
+  }
+
   final _pages = const [
     HomeScreen(),
     BookingsScreen(),
@@ -35,6 +46,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   void initState() {
     super.initState();
+    AppSession.homeTabRequest.addListener(_handleTabRequest);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuthProvider>().hydrateSession();
     });
@@ -48,6 +60,7 @@ class _HomeShellState extends State<HomeShell> {
 
   @override
   void dispose() {
+    AppSession.homeTabRequest.removeListener(_handleTabRequest);
     _nudgeTimer?.cancel();
     super.dispose();
   }

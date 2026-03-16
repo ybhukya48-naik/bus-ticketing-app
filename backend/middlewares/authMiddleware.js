@@ -16,6 +16,22 @@ function authMiddleware(req, res, next) {
   }
 }
 
+function optionalAuthMiddleware(req, _res, next) {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return next();
+  }
+
+  try {
+    const token = authHeader.split(' ')[1];
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = payload;
+  } catch (_) {
+    // Continue as guest if token is missing/invalid.
+  }
+  return next();
+}
+
 function requireRole(role) {
   return (req, res, next) => {
     if (!req.user || req.user.role !== role) {
@@ -25,4 +41,4 @@ function requireRole(role) {
   };
 }
 
-module.exports = { authMiddleware, requireRole };
+module.exports = { authMiddleware, optionalAuthMiddleware, requireRole };

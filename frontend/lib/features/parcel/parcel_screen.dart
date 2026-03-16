@@ -371,8 +371,7 @@ class _ParcelScreenState extends State<ParcelScreen> {
   }
 
   Future<void> _bookParcel() async {
-    final ok = await ensureLoggedIn(context, actionLabel: 'parcel booking');
-    if (!mounted || !ok) {
+    if (!mounted) {
       return;
     }
 
@@ -438,23 +437,38 @@ class _ParcelScreenState extends State<ParcelScreen> {
       return;
     }
 
+    final senderName = senderCtrl.text.trim();
+    final receiverName = receiverCtrl.text.trim();
+    final pickupLocation = pickupCtrl.text.trim();
+    final destinationLocation = destinationCtrl.text.trim();
+    final weight = double.tryParse(weightCtrl.text.trim()) ?? 0;
+
+    if (senderName.isEmpty || receiverName.isEmpty || pickupLocation.isEmpty || destinationLocation.isEmpty) {
+      AppNotification.show(context,
+          message: 'Please fill sender, receiver, pickup and destination.',
+          type: NotificationType.warning);
+      return;
+    }
+
+    if (weight <= 0) {
+      AppNotification.show(context,
+          message: 'Weight must be greater than zero.',
+          type: NotificationType.warning);
+      return;
+    }
+
     try {
-      final token = AppSession.userToken;
-      if (token == null) {
-        throw Exception('Please login to continue');
-      }
-      final weight = double.tryParse(weightCtrl.text.trim()) ?? 0;
       final pricing = await _parcelService.estimatePricing(
         weightKg: weight,
-        pickupLocation: pickupCtrl.text.trim(),
-        destinationLocation: destinationCtrl.text.trim(),
+        pickupLocation: pickupLocation,
+        destinationLocation: destinationLocation,
       );
       final booking = await _parcelService.bookParcel(
-        token: token,
-        senderName: senderCtrl.text.trim(),
-        receiverName: receiverCtrl.text.trim(),
-        pickupLocation: pickupCtrl.text.trim(),
-        destinationLocation: destinationCtrl.text.trim(),
+        token: AppSession.userToken,
+        senderName: senderName,
+        receiverName: receiverName,
+        pickupLocation: pickupLocation,
+        destinationLocation: destinationLocation,
         weightKg: weight,
         busRoute: pricing['busRoute']?.toString(),
         price: (pricing['estimatedPrice'] as num?)?.toDouble(),

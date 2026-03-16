@@ -7,35 +7,35 @@ ThemeData buildAppTheme() {
   final baseTextTheme = GoogleFonts.manropeTextTheme();
   final textTheme = baseTextTheme.copyWith(
     displayLarge: GoogleFonts.spaceGrotesk(
-        fontSize: 28, fontWeight: FontWeight.w700),
+    fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.3),
     displayMedium: GoogleFonts.spaceGrotesk(
-        fontSize: 24, fontWeight: FontWeight.w700),
+    fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.25),
     displaySmall: GoogleFonts.spaceGrotesk(
-        fontSize: 21, fontWeight: FontWeight.w700),
+    fontSize: 19, fontWeight: FontWeight.w700, letterSpacing: -0.2),
     headlineLarge: GoogleFonts.spaceGrotesk(
-        fontSize: 24, fontWeight: FontWeight.w700),
+    fontSize: 21, fontWeight: FontWeight.w700, letterSpacing: -0.2),
     headlineMedium: GoogleFonts.spaceGrotesk(
-        fontSize: 20, fontWeight: FontWeight.w700),
+    fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.15),
     headlineSmall: GoogleFonts.spaceGrotesk(
-        fontSize: 18, fontWeight: FontWeight.w700),
+    fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.1),
     titleLarge: GoogleFonts.spaceGrotesk(
-        fontSize: 17, fontWeight: FontWeight.w700),
+    fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.1),
     titleMedium: GoogleFonts.manrope(
-        fontSize: 14, fontWeight: FontWeight.w600),
+    fontSize: 13, fontWeight: FontWeight.w600),
     titleSmall: GoogleFonts.manrope(
-        fontSize: 12, fontWeight: FontWeight.w600),
+    fontSize: 11, fontWeight: FontWeight.w600),
     bodyLarge: GoogleFonts.manrope(
-        fontSize: 14, fontWeight: FontWeight.w400),
+    fontSize: 13, fontWeight: FontWeight.w400, height: 1.4),
     bodyMedium: GoogleFonts.manrope(
-        fontSize: 13, fontWeight: FontWeight.w400),
+    fontSize: 12, fontWeight: FontWeight.w400, height: 1.4),
     bodySmall: GoogleFonts.manrope(
-        fontSize: 11, fontWeight: FontWeight.w400),
+    fontSize: 10.5, fontWeight: FontWeight.w400, height: 1.35),
     labelLarge: GoogleFonts.manrope(
-        fontSize: 13, fontWeight: FontWeight.w600),
+    fontSize: 12, fontWeight: FontWeight.w600),
     labelMedium: GoogleFonts.manrope(
-        fontSize: 11, fontWeight: FontWeight.w500),
+    fontSize: 10.5, fontWeight: FontWeight.w500),
     labelSmall: GoogleFonts.manrope(
-        fontSize: 10, fontWeight: FontWeight.w500),
+    fontSize: 9.5, fontWeight: FontWeight.w500),
   );
 
   return ThemeData(
@@ -64,10 +64,10 @@ ThemeData buildAppTheme() {
     ),
     cardTheme: CardThemeData(
       color: AppColors.cardBackground,
-      elevation: 0.5,
-      shadowColor: const Color(0x0D000000),
+      elevation: 0.8,
+      shadowColor: const Color(0x14000000),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(12),
         side: const BorderSide(color: AppColors.border, width: 0.5),
       ),
       surfaceTintColor: Colors.transparent,
@@ -77,37 +77,37 @@ ThemeData buildAppTheme() {
       fillColor: AppColors.cardBackground,
       isDense: true,
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.border),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: AppColors.accentGold, width: 1.4),
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primaryNavy,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-        elevation: 0,
-        minimumSize: const Size(0, 42),
+        elevation: 0.2,
+        minimumSize: const Size(0, 40),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primaryNavy,
         side: const BorderSide(color: AppColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-        minimumSize: const Size(0, 40),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        minimumSize: const Size(0, 38),
       ),
     ),
     chipTheme: ChipThemeData(
@@ -120,14 +120,14 @@ ThemeData buildAppTheme() {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10),
         side: const BorderSide(color: AppColors.border, width: 0.5),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: AppColors.cardBackground,
       indicatorColor: AppColors.accentGold.withAlpha(40),
-      height: 64,
+      height: 62,
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
           return textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w700, color: AppColors.primaryNavy);

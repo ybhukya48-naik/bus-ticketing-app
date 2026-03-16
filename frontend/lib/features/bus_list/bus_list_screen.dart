@@ -139,7 +139,7 @@ class _BusListScreenState extends State<BusListScreen> {
                       final scheduleId = bus['schedule_id']?.toString() ?? '';
                       final expanded = _expanded.contains(scheduleId);
                       final comparing = _compare.contains(scheduleId);
-                      final distance = bus['distance_km']?.toString() ?? '-';
+                      final distance = _distanceKmLabel(bus['distance_km']);
 
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
@@ -190,7 +190,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                                   .toString(),
                                               style: const TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 14,
+                                                fontSize: 13,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                               maxLines: 1,
@@ -203,7 +203,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                               style: TextStyle(
                                                 color:
                                                     Colors.white.withAlpha(180),
-                                                fontSize: 12,
+                                                fontSize: 11,
                                               ),
                                             ),
                                           ],
@@ -225,7 +225,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                               'INR $fare',
                                               style: const TextStyle(
                                                 color: Colors.white,
-                                                fontSize: 13,
+                                                fontSize: 12,
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
@@ -256,7 +256,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                                 ?.toString()),
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 15,
+                                              fontSize: 14,
                                               fontWeight: FontWeight.w700,
                                             ),
                                           ),
@@ -273,7 +273,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                       Column(
                                         children: [
                                           Text(
-                                            '$distance km',
+                                            distance,
                                             style: TextStyle(
                                               color: Colors.white
                                                   .withAlpha(160),
@@ -307,7 +307,7 @@ class _BusListScreenState extends State<BusListScreen> {
                                                 ?.toString()),
                                             style: const TextStyle(
                                               color: Colors.white,
-                                              fontSize: 15,
+                                              fontSize: 14,
                                               fontWeight: FontWeight.w700,
                                             ),
                                           ),
@@ -655,6 +655,17 @@ class _BusListScreenState extends State<BusListScreen> {
       return '--:--';
     }
     return isoTime.substring(11, 16);
+  }
+
+  String _distanceKmLabel(dynamic value) {
+    final parsed = double.tryParse(value?.toString() ?? '');
+    if (parsed == null || parsed <= 0) {
+      return '0 km';
+    }
+    if (parsed == parsed.roundToDouble()) {
+      return '${parsed.toInt()} km';
+    }
+    return '${parsed.toStringAsFixed(1)} km';
   }
 
   Widget _loadingSkeleton() {

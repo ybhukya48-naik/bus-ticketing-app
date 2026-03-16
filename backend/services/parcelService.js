@@ -51,10 +51,24 @@ async function createParcelBooking({
     throw error;
   }
 
-  const estimate = await estimateParcelPricing({ weightKg, pickupLocation, destinationLocation });
+  const normalizedWeight = Number(weightKg || 0);
+  if (!Number.isFinite(normalizedWeight) || normalizedWeight <= 0) {
+    const error = new Error('weightKg must be greater than zero');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const estimate = await estimateParcelPricing({
+    weightKg: normalizedWeight,
+    pickupLocation,
+    destinationLocation,
+  });
   const parcelId = `PARCEL-${Date.now()}-${uuidv4().slice(0, 6).toUpperCase()}`;
   const route = busRoute || estimate.busRoute;
-  const finalPrice = Number(price || estimate.estimatedPrice);
+  const parsedPrice = Number(price);
+  const finalPrice = Number.isFinite(parsedPrice) && parsedPrice > 0
+    ? parsedPrice
+    : estimate.estimatedPrice;
   const history = [
     {
       status: 'booked',
@@ -80,7 +94,7 @@ async function createParcelBooking({
     receiverName,
     pickupLocation,
     destinationLocation,
-    estimate.weightKg,
+    normalizedWeight,
     finalPrice,
     route,
     JSON.stringify(history),

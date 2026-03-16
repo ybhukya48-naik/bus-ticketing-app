@@ -184,6 +184,21 @@ class BussApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         routerConfig: router,
+        builder: (context, child) {
+          final mediaQuery = MediaQuery.of(context);
+          final width = mediaQuery.size.width;
+          final minScale = width < 360 ? 0.88 : 0.92;
+          final maxScale = width < 360 ? 0.95 : width < 430 ? 0.99 : 1.02;
+          return MediaQuery(
+            data: mediaQuery.copyWith(
+              textScaler: mediaQuery.textScaler.clamp(
+                minScaleFactor: minScale,
+                maxScaleFactor: maxScale,
+              ),
+            ),
+            child: child ?? const SizedBox.shrink(),
+          );
+        },
       ),
     );
   }

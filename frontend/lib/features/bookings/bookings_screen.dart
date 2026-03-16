@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -124,7 +127,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
         body: TabBarView(
           children: [
             _BookingList(status: 'upcoming', bookings: _bookings, loading: _loading),
-            _BookingList(status: 'confirmed', bookings: _bookings, loading: _loading),
+            _BookingList(status: 'completed', bookings: _bookings, loading: _loading),
             _BookingList(status: 'cancelled', bookings: _bookings, loading: _loading),
           ],
         ),
@@ -167,24 +170,23 @@ class _BookingList extends StatelessWidget {
       final current = (map['status']?.toString() ?? '').toLowerCase();
       final departureRaw = map['departure_time']?.toString();
       final departure = departureRaw == null ? null : DateTime.tryParse(departureRaw);
+      final isPastDeparture = departure != null && departure.isBefore(now);
 
       if (status == 'upcoming') {
-        if (current == 'cancelled' || current == 'payment_failed') {
+        if (current == 'cancelled' || current == 'payment_failed' || current == 'completed') {
           return false;
         }
-        if (departure == null) {
-          return current == 'confirmed' || current == 'payment_pending';
+        // If backend does not clearly classify completion, keep it in upcoming.
+        if (current == 'confirmed' && isPastDeparture) {
+          return false;
         }
-        return departure.isAfter(now);
+        return true;
       }
-      if (status == 'confirmed') {
-        if (current != 'confirmed') {
-          return false;
-        }
-        if (departure == null) {
+      if (status == 'completed') {
+        if (current == 'completed') {
           return true;
         }
-        return departure.isBefore(now);
+        return current == 'confirmed' && isPastDeparture;
       }
       return current == status;
     }).toList();
@@ -196,27 +198,27 @@ class _BookingList extends StatelessWidget {
     if (filtered.isEmpty) {
       final emptyLabel = status == 'upcoming'
           ? 'No upcoming trips'
-          : status == 'confirmed'
+          : status == 'completed'
               ? 'No completed trips'
               : 'No cancelled trips';
       final emptySubtitle = status == 'upcoming'
           ? 'Search and book your next journey now'
-          : status == 'confirmed'
+          : status == 'completed'
               ? 'Your completed trip history will appear here'
               : 'No cancellations yet';
       final emptyIcon = status == 'cancelled'
           ? Icons.cancel_outlined
-          : status == 'confirmed'
+          : status == 'completed'
               ? Icons.check_circle_outline
               : Icons.directions_bus_outlined;
       final iconGradient = status == 'cancelled'
           ? [AppColors.error.withAlpha(20), AppColors.error.withAlpha(10)]
-          : status == 'confirmed'
+          : status == 'completed'
               ? [AppColors.success.withAlpha(20), AppColors.success.withAlpha(10)]
               : [AppColors.primaryNavy.withAlpha(20), AppColors.skyBlue.withAlpha(15)];
       final iconColor = status == 'cancelled'
           ? AppColors.error
-          : status == 'confirmed'
+          : status == 'completed'
               ? AppColors.success
               : AppColors.primaryNavy;
 
@@ -253,7 +255,10 @@ class _BookingList extends StatelessWidget {
                     ],
                   ),
                   child: ElevatedButton.icon(
-                    onPressed: () => context.go('/home'),
+                    onPressed: () {
+                      AppSession.requestHomeTab(0);
+                      context.go('/home');
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
                       shadowColor: Colors.transparent,
@@ -297,6 +302,7 @@ class _BookingCard extends StatelessWidget {
     final bookingStatus = map['status']?.toString() ?? '';
     final fare = map['total_fare']?.toString() ?? map['fare']?.toString() ?? '';
     final bookingId = map['booking_id']?.toString() ?? '';
+    final ticketQrData = map['ticket_qr_data']?.toString() ?? '';
 
     final departureRaw = map['departure_time']?.toString();
     final departure = departureRaw == null ? null : DateTime.tryParse(departureRaw);
@@ -413,6 +419,10 @@ class _BookingCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (ticketQrData.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              _QrPreview(dataUrl: ticketQrData),
+            ],
             const SizedBox(height: 8),
             // Action buttons
             Row(
@@ -456,5 +466,54 @@ class _InfoChip extends StatelessWidget {
         Text(label, style: TextStyle(fontSize: 11, color: AppColors.textSecondary, fontWeight: FontWeight.w500)),
       ],
     );
+  }
+}
+
+class _QrPreview extends StatelessWidget {
+  final String dataUrl;
+
+  const _QrPreview({required this.dataUrl});
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _decodeDataUrl(dataUrl);
+    if (bytes == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.memory(bytes, width: 62, height: 62, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'QR ticket ready',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Uint8List? _decodeDataUrl(String value) {
+    final index = value.indexOf(',');
+    if (!value.startsWith('data:image') || index <= 0 || index >= value.length - 1) {
+      return null;
+    }
+    try {
+      return base64Decode(value.substring(index + 1));
+    } catch (_) {
+      return null;
+    }
   }
 }
