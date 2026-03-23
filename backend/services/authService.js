@@ -154,19 +154,55 @@ async function verifyUserOtp(phoneNumber, otp) {
 async function registerWithPassword(payload) {
   const username = payload.username?.trim();
   const password = payload.password;
+  const email = payload.email?.trim().toLowerCase();
   const phone = (payload.phoneNumber || payload.phone || '').trim();
 
+  // Validate inputs
   if (!username || !password || password.length < 6 || !phone) {
     const error = new Error('Username, mobile number and password (min 6 chars) are required');
     error.statusCode = 400;
     throw error;
   }
 
-  const existing = await findUserByIdentifier(username);
-  if (existing) {
+  // Validate email if provided
+  if (email && !email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+    const error = new Error('Please provide a valid email address');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Validate phone format (basic: at least 10 digits)
+  const phoneDigitsOnly = phone.replace(/\D/g, '');
+  if (phoneDigitsOnly.length < 10) {
+    const error = new Error('Phone number must have at least 10 digits');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Check for duplicate username
+  const existingUsername = await findUserByIdentifier(username);
+  if (existingUsername) {
     const error = new Error('Username already exists');
     error.statusCode = 409;
     throw error;
+  }
+
+  // Check for duplicate phone
+  const existingPhone = await findUserByIdentifier(phone);
+  if (existingPhone) {
+    const error = new Error('Phone number already registered');
+    error.statusCode = 409;
+    throw error;
+  }
+
+  // Check for duplicate email if provided
+  if (email) {
+    const existingEmail = await findUserByIdentifier(email);
+    if (existingEmail) {
+      const error = new Error('Email already registered');
+      error.statusCode = 409;
+      throw error;
+    }
   }
 
   const passwordHash = await bcrypt.hash(password, 10);
@@ -174,8 +210,8 @@ async function registerWithPassword(payload) {
     username,
     passwordHash,
     phone,
-    email: payload.email,
-    name: payload.name,
+    email: email || null,
+    name: payload.name?.trim() || null,
   });
   await updateLastLogin(user.id);
   const token = signToken(user);
@@ -186,27 +222,41 @@ async function loginWithPassword(payload) {
   const identifier = payload.identifier?.trim();
   const password = payload.password;
   if (!identifier || !password) {
-    const error = new Error('Identifier and password are required');
+    const error = new Error('Email/username and password are required');
     error.statusCode = 400;
     throw error;
   }
 
   const user = await findUserByIdentifier(identifier);
-  if (!user || !user.password_hash) {
-    const error = new Error('Invalid credentials');
+  if (!user) {
+    const error = new Error('User not found. Please register first.');
     error.statusCode = 401;
     throw error;
   }
 
-  const ok = await bcrypt.compare(password, user.password_hash);
-  if (!ok) {
-    const error = new Error('Invalid credentials');
+  if (!user.password_hash) {
+    const error = new Error('This account does not have a password set. Use OTP or Google login instead.');
     error.statusCode = 401;
     throw error;
   }
 
-  const token = signToken(user);
+  let passwordMatches = false;
+  try {
+    passwordMatches = await bcrypt.compare(password, user.password_hash);
+  } catch (err) {
+    const error = new Error('Password verification failed');
+    error.statusCode = 500;
+    throw error;
+  }
+
+  if (!passwordMatches) {
+    const error = new Error('Invalid credentials. Please check your password.');
+    error.statusCode = 401;
+    throw error;
+  }
+
   await updateLastLogin(user.id);
+  const token = signToken(user);
   return { user: toPublicUser(user), token };
 }
 

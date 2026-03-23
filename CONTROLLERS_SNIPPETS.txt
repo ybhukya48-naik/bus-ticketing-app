@@ -1,0 +1,562 @@
+﻿const db = require('../config/db');
+const jwt = require('jsonwebtoken');
+
+async function adminLogin(req, res) {
+  const { email, password } = req.body;
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@bussapp.com';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123';
+
+  if (email !== adminEmail || password !== adminPassword) {
+    return res.status(401).json({ message: 'Invalid admin credentials' });
+  }
+
+  const token = jwt.sign(
+    { id: 'admin-001', role: 'admin', email: adminEmail },
+    process.env.JWT_SECRET,
+    { expiresIn: '12h' }
+  );
+
+  return res.json({ token, admin: { email: adminEmail, role: 'admin' } });
+}
+
+async function dashboard(_req, res, next) {
+  try {
+    const [bookings, users] = await Promise.all([
+      db.query('SELECT COUNT(*)::int AS total FROM bookings'),
+      db.query('SELECT COUNT(*)::int AS total FROM users'),
+    ]);
+
+    res.json({
+      totalBookings: bookings.rows[0].total,
+      activeUsers: users.rows[0].total,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function bookings(_req, res, next) {
+  try {
+    const { rows } = await db.query('SELECT booking_id, total_fare, status, created_at FROM bookings ORDER BY created_at DESC LIMIT 100');
+    res.json({ bookings: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function revenue(_req, res, next) {
+  try {
+    const { rows } = await db.query("SELECT DATE(created_at) AS day, SUM(total_fare)::numeric(10,2) AS revenue FROM bookings WHERE status = 'confirmed' GROUP BY DATE(created_at) ORDER BY day DESC LIMIT 30");
+    res.json({ dailyRevenue: rows });
+const {
+  registerUser,
+  loginUser,
+  sendUserOtp,
+  verifyUserOtp,
+  registerWithPassword,
+  loginWithPassword,
+  loginWithGoogle,
+  getCurrentUser,
+} = require('../services/authService');
+
+async function register(req, res, next) {
+  try {
+    const result = await registerUser(req.body);
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function login(req, res, next) {
+  try {
+    const result = await loginUser(req.body);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function sendOtp(req, res, next) {
+  try {
+    const result = await sendUserOtp(req.body.phoneNumber || req.body.phone);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function verifyOtp(req, res, next) {
+  try {
+    const result = await verifyUserOtp(req.body.phoneNumber || req.body.phone, req.body.otp);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function registerPassword(req, res, next) {
+  try {
+    const result = await registerWithPassword(req.body);
+const bookingService = require('../services/bookingService');
+
+async function createBooking(req, res, next) {
+  try {
+    const booking = await bookingService.createBooking({ ...req.body, userId: req.user.id });
+    res.status(201).json(booking);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getUserBookings(req, res, next) {
+  try {
+    const bookings = await bookingService.listUserBookings(req.user.id);
+    res.json({ bookings });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function cancelBooking(req, res, next) {
+  try {
+    const cancelled = await bookingService.cancelBooking({
+      bookingId: req.body.bookingId,
+      userId: req.user.id
+    });
+    res.json(cancelled);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getTicket(req, res, next) {
+  try {
+    const ticket = await bookingService.getTicket(req.params.bookingId, req.user.id);
+    res.json(ticket);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function scanTicket(req, res, next) {
+  try {
+    const ticket = await bookingService.getTicketByScan(req.params.bookingId);
+    res.json(ticket);
+  } catch (error) {
+    next(error);
+  }
+}
+
+const busService = require('../services/busService');
+
+async function searchBuses(req, res, next) {
+  try {
+    const buses = await busService.search(req.query);
+    res.json({ buses });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getSearchableStops(req, res, next) {
+  try {
+    const stops = await busService.getSearchableStops();
+    res.json({ stops });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getBusDetails(req, res, next) {
+  try {
+    const bus = await busService.getDetails(req.params.id);
+    res.json(bus);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getBusSeats(req, res, next) {
+  try {
+    const seats = await busService.getSeats(req.params.id);
+    res.json(seats);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getBoardingPoints(req, res, next) {
+  try {
+    const points = await busService.getBoardingPoints(req.params.id);
+    res.json(points);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { searchBuses, getSearchableStops, getBusDetails, getBusSeats, getBoardingPoints };
+const trackingService = require('../services/trackingService');
+
+async function updateDriverLocation(req, res, next) {
+  try {
+    const payload = {
+      busId: req.body.bus_id || req.body.busId,
+      latitude: req.body.lat || req.body.latitude,
+      longitude: req.body.lng || req.body.longitude,
+      speed: req.body.speed || null,
+      heading: req.body.heading || null,
+      eta: req.body.eta || null,
+      dataSource: 'driver_app',
+      busNumber: req.body.bus_number || null,
+    };
+
+    const update = await trackingService.updateTracking(payload);
+    res.status(201).json(update);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { updateDriverLocation };
+const mobilityHubService = require('../services/mobilityHubService');
+
+async function getOffers(_req, res, next) {
+  try {
+    const offers = await mobilityHubService.listOffers();
+    res.json({ offers });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getPromotions(req, res, next) {
+  return getOffers(req, res, next);
+}
+
+async function getAdvertisements(_req, res, next) {
+  try {
+    const ads = await mobilityHubService.listAdvertisements();
+    res.json({ ads });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function createAdvertisement(req, res, next) {
+  try {
+    const ad = await mobilityHubService.createAdvertisement(req.body);
+    res.status(201).json(ad);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getPartners(_req, res, next) {
+  try {
+    const partners = await mobilityHubService.listPartners();
+    res.json({ partners });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getHotels(_req, res, next) {
+  try {
+    const hotels = await mobilityHubService.listHotels();
+    res.json({ hotels });
+  } catch (error) {
+    next(error);
+  }
+}
+const db = require('../config/db');
+
+async function operatorLogin(req, res, next) {
+  try {
+    const { name } = req.body;
+    const { rows } = await db.query('SELECT id, name FROM operators WHERE name = $1 LIMIT 1', [name]);
+    if (!rows[0]) {
+      return res.status(404).json({ message: 'Operator not found' });
+    }
+    return res.json({ operator: rows[0] });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function buses(req, res, next) {
+  try {
+    const { rows } = await db.query('SELECT * FROM buses ORDER BY created_at DESC LIMIT 100');
+    res.json({ buses: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function routes(_req, res, next) {
+  try {
+    const { rows } = await db.query('SELECT * FROM routes ORDER BY created_at DESC LIMIT 100');
+    res.json({ routes: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function schedules(_req, res, next) {
+  try {
+    const { rows } = await db.query('SELECT * FROM schedules ORDER BY departure_time DESC LIMIT 100');
+    res.json({ schedules: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function bookings(_req, res, next) {
+  try {
+    const { rows } = await db.query('SELECT booking_id, status, total_fare, created_at FROM bookings ORDER BY created_at DESC LIMIT 100');
+    res.json({ bookings: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+const parcelService = require('../services/parcelService');
+
+async function estimateParcelPricing(req, res, next) {
+  try {
+    const result = await parcelService.estimateParcelPricing(req.body);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function createParcelBooking(req, res, next) {
+  try {
+    const result = await parcelService.createParcelBooking({
+      ...req.body,
+      userId: req.user?.id ?? null,
+    });
+    res.status(201).json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function trackParcel(req, res, next) {
+  try {
+    const parcelId = req.params.parcelId || req.query.parcelId;
+    const result = await parcelService.trackParcel(parcelId);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function listUserParcels(req, res, next) {
+  try {
+    const parcels = await parcelService.listUserParcels(req.user.id);
+    res.json({ parcels });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function updateParcelStatus(req, res, next) {
+  try {
+    const result = await parcelService.updateParcelStatus({
+      parcelId: req.params.parcelId,
+      status: req.body.status,
+      note: req.body.note,
+    });
+    res.json(result);
+const paymentService = require('../services/paymentService');
+
+async function initiatePayment(req, res, next) {
+  try {
+    const result = await paymentService.initiateUpiPayment(req.body);
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function verifyPayment(req, res, next) {
+  try {
+    const result = await paymentService.verifyPayment({
+      bookingId: req.body.bookingId,
+      paymentStatus: req.body.paymentStatus,
+      providerPaymentId: req.body.providerPaymentId,
+      providerOrderId: req.body.providerOrderId,
+    });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function razorpayWebhook(req, res, next) {
+  try {
+    const signature = req.headers['x-razorpay-signature'];
+    const rawBody = req.body;
+    const isValid = paymentService.verifyRazorpayWebhookSignature(rawBody, signature);
+
+    if (!isValid) {
+      return res.status(401).json({ message: 'Invalid webhook signature' });
+    }
+
+    const event = JSON.parse(rawBody.toString('utf8'));
+    const result = await paymentService.processWebhookEvent(event);
+    return res.json({ acknowledged: true, result });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { initiatePayment, verifyPayment, razorpayWebhook };
+const seatService = require('../services/seatService');
+
+async function lockSeats(req, res, next) {
+  try {
+    const result = await seatService.lockSeats({
+      scheduleId: req.body.scheduleId,
+      seats: req.body.seats || [],
+      userId: req.user.id,
+      lockMinutes: req.body.lockMinutes || 5,
+    });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function releaseSeats(req, res, next) {
+  try {
+    const result = await seatService.releaseSeats({
+      scheduleId: req.body.scheduleId,
+      seats: req.body.seats || [],
+      userId: req.user.id,
+    });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { lockSeats, releaseSeats };
+const trackingService = require('../services/trackingService');
+
+async function getTrackingByBusId(req, res, next) {
+  try {
+    const tracking = await trackingService.getTracking(req.params.busId);
+    res.json(tracking || {});
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function updateTracking(req, res, next) {
+  try {
+    const update = await trackingService.updateTracking(req.body);
+    res.status(201).json(update);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getLiveBuses(req, res, next) {
+  try {
+    const city = req.query.city || 'Hyderabad';
+    const live = await trackingService.getLiveBusesByCity(city);
+    res.json({ city, live });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getBusStops(req, res, next) {
+  try {
+    const stops = await trackingService.getStopsByBus(req.params.busId);
+    res.json({ busId: req.params.busId, stops });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getBusRoute(req, res, next) {
+  try {
+    const route = await trackingService.getRouteByBus(req.params.busId);
+    res.json(route || {});
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { getTrackingByBusId, updateTracking, getLiveBuses, getBusStops, getBusRoute };
+const { syncTgsrtcRoutes, fetchTgsrtcTrackingFeed } = require('../services/transportIntegrationService');
+
+async function syncRoutes(_req, res, next) {
+  try {
+    const result = await syncTgsrtcRoutes();
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getTgsrtcTracking(_req, res, next) {
+  try {
+    const data = await fetchTgsrtcTrackingFeed();
+    res.json({ data });
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { syncRoutes, getTgsrtcTracking };
+const walletService = require('../services/walletService');
+
+async function getWalletBalance(req, res, next) {
+  try {
+    const wallet = await walletService.walletBalance(req.user.id);
+    res.json(wallet);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function getWalletHistory(req, res, next) {
+  try {
+    const history = await walletService.walletHistory(req.user.id);
+    res.json({ history });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function transferWalletCredits(req, res, next) {
+  try {
+    const result = await walletService.transferCredits({ ...req.body, userId: req.user.id });
+    res.json(result);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function addWalletMoney(req, res, next) {
+  try {
+    const wallet = await walletService.addMoney({
+      userId: req.user.id,
+      amount: Number(req.body.amount || 0),
+    });
+    res.json(wallet);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = {
+  getWalletBalance,
+  getWalletHistory,
+  transferWalletCredits,
+  addWalletMoney,
+};

@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:geolocator/geolocator.dart';
@@ -57,22 +59,63 @@ class _HomeScreenState extends State<HomeScreen> {
         : AppSession.userWalletBalance?.toStringAsFixed(0) ?? '0';
 
     return SafeArea(
-      child: ListView(
-        padding: EdgeInsets.zero,
+      child: Stack(
         children: [
+          const Positioned.fill(child: _LuxuryBackground()),
+          ListView(
+            padding: EdgeInsets.zero,
+            children: [
           // Colorful gradient header
           Container(
-            decoration: const BoxDecoration(
-              gradient: AppColors.heroGradient,
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(24),
-                bottomRight: Radius.circular(24),
+            margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF071A52), Color(0xFF0B2C82), Color(0xFF0A4BAF)],
               ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x2B0F172A),
+                  blurRadius: 32,
+                  offset: Offset(0, 14),
+                ),
+              ],
             ),
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
+                Positioned(
+                  top: -40,
+                  right: -24,
+                  child: Container(
+                    width: 160,
+                    height: 160,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withAlpha(24),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: -44,
+                  left: -26,
+                  child: Container(
+                    width: 170,
+                    height: 170,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [Color(0x66FBBF24), Color(0x00FBBF24)],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 Row(
                   children: [
                     Container(
@@ -98,13 +141,31 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Transitra',
-                        style: Theme.of(context)
-                            .textTheme
-                            .headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 0.5),
+                        'manabus',
+                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              letterSpacing: 0.5,
+                            ),
                       ),
                     ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(999),
+                        color: Colors.white.withAlpha(32),
+                        border: Border.all(color: Colors.white.withAlpha(62)),
+                      ),
+                      child: const Text(
+                        'PREMIUM UI',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    )
                   ],
                 ),
                 const SizedBox(height: 4),
@@ -115,15 +176,28 @@ class _HomeScreenState extends State<HomeScreen> {
                     fontSize: 13,
                   ),
                 ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withAlpha(35),
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: Colors.white.withAlpha(60)),
+                  ),
+                  child: const Text(
+                    'UPDATED BUILD - 23 MAR',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 14),
                 // Wallet banner or Login/Signup buttons
                 if (AppSession.userToken != null)
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      color: Colors.white.withAlpha(25),
-                      border: Border.all(color: Colors.white.withAlpha(40)),
-                    ),
+                  _GlassPanel(
                     padding: const EdgeInsets.all(12),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -164,16 +238,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: () => context.push('/login'),
-                          icon: const Icon(Icons.login, size: 18),
-                          label: const Text('Login'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.white,
-                            side: const BorderSide(color: Colors.white70),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10),
+                        child: _GlassPanel(
+                          padding: EdgeInsets.zero,
+                          child: OutlinedButton.icon(
+                            onPressed: () => context.push('/login'),
+                            icon: const Icon(Icons.login, size: 18),
+                            label: const Text('Login'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white,
+                              side: BorderSide(color: Colors.white.withAlpha(80)),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
                           ),
                         ),
@@ -196,6 +273,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
@@ -210,6 +290,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     .animate()
                     .fadeIn(duration: 350.ms)
                     .slideY(begin: 0.06, end: 0),
+                const SizedBox(height: 10),
+                const _SectionTitle('Updated Features'),
+                const SizedBox(height: 6),
+                const _UpdatedFeaturesStrip(),
                 const SizedBox(height: 10),
                 const _SectionTitle('Service Categories'),
                 const SizedBox(height: 6),
@@ -239,6 +323,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 7),
               ],
             ),
+          ),
+            ],
           ),
         ],
       ),
@@ -389,7 +475,7 @@ class _HomeScreenState extends State<HomeScreen> {
             SwitchListTile(
               value: bookingForWomen,
               onChanged: (value) => setState(() => bookingForWomen = value),
-              activeColor: AppColors.highlightTeal,
+              activeThumbColor: AppColors.highlightTeal,
               title: const Text('Booking for women'),
               subtitle: const Text('Show safer boarding and travel options'),
               contentPadding: EdgeInsets.zero,
@@ -887,11 +973,213 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(title,
-        style: Theme.of(context)
-            .textTheme
-            .titleLarge
-            ?.copyWith(fontWeight: FontWeight.w700));
+    return Row(
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(7),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0B1B5C), Color(0xFF1E40AF)],
+            ),
+          ),
+          child: const Icon(Icons.auto_awesome, color: Colors.white, size: 13),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          title,
+          style: Theme.of(context)
+              .textTheme
+              .titleLarge
+              ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: 0.2),
+        ),
+      ],
+    );
+  }
+}
+
+class _UpdatedFeaturesStrip extends StatelessWidget {
+  const _UpdatedFeaturesStrip();
+
+  @override
+  Widget build(BuildContext context) {
+    final items = [
+      (
+        'Journey Intelligence',
+        'Assurance + crowd insights',
+        Icons.insights_outlined,
+        const Color(0xFF2563EB),
+        '/bus-list',
+      ),
+      (
+        'Smart Seat + Waitlist',
+        'Suggest + join waitlist',
+        Icons.event_seat_outlined,
+        const Color(0xFF0F766E),
+        '/seat-selection',
+      ),
+      (
+        'Live Tracking + SOS',
+        'Emergency button enabled',
+        Icons.sos_outlined,
+        const Color(0xFFB45309),
+        '/tracking',
+      ),
+      (
+        'Admin Control Center',
+        'Emergency + waitlist ops',
+        Icons.admin_panel_settings_outlined,
+        const Color(0xFF7C3AED),
+        '/admin-login',
+      ),
+      (
+        'Top 13 Strong Points',
+        'Transport intelligence blueprint',
+        Icons.auto_graph_outlined,
+        const Color(0xFF1E40AF),
+        '/transport-intelligence',
+      ),
+    ];
+
+    return SizedBox(
+      height: 126,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: items.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final item = items[index];
+          return SizedBox(
+            width: 220,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFFFFFFFF), Color(0xFFF2F7FF)],
+                ),
+                border: Border.all(color: const Color(0xFFDCE8FF)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x160F172A),
+                    blurRadius: 16,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => context.push(item.$5),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          color: item.$4.withAlpha(30),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(item.$3, size: 18, color: item.$4),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(item.$1,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                      const SizedBox(height: 2),
+                      Text(item.$2,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          )),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    ).animate().fadeIn(delay: 120.ms, duration: 360.ms).slideY(begin: 0.05, end: 0);
+  }
+}
+
+class _LuxuryBackground extends StatelessWidget {
+  const _LuxuryBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF7FAFF), Color(0xFFEFF4FF), Color(0xFFF6FAFF)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            top: 80,
+            right: -70,
+            child: Container(
+              width: 210,
+              height: 210,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [Color(0x333B82F6), Color(0x003B82F6)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 420,
+            left: -80,
+            child: Container(
+              width: 220,
+              height: 220,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [Color(0x22E8A523), Color(0x00E8A523)],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassPanel extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  const _GlassPanel({required this.child, this.padding = const EdgeInsets.all(12)});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+        child: Container(
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.white.withAlpha(24),
+            border: Border.all(color: Colors.white.withAlpha(56)),
+          ),
+          child: child,
+        ),
+      ),
+    );
   }
 }
 

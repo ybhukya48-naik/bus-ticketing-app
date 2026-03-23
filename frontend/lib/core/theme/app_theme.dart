@@ -53,10 +53,11 @@ ThemeData buildAppTheme() {
     ),
     textTheme: textTheme,
     appBarTheme: AppBarTheme(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       foregroundColor: AppColors.textPrimary,
+      centerTitle: false,
       titleTextStyle: textTheme.titleLarge?.copyWith(
         color: AppColors.textPrimary,
         fontWeight: FontWeight.w700,
@@ -64,10 +65,10 @@ ThemeData buildAppTheme() {
     ),
     cardTheme: CardThemeData(
       color: AppColors.cardBackground,
-      elevation: 0.8,
-      shadowColor: const Color(0x14000000),
+      elevation: 1.2,
+      shadowColor: const Color(0x1A0F172A),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: AppColors.border, width: 0.5),
       ),
       surfaceTintColor: Colors.transparent,
@@ -94,10 +95,10 @@ ThemeData buildAppTheme() {
       style: ElevatedButton.styleFrom(
         backgroundColor: AppColors.primaryNavy,
         foregroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         textStyle: textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
-        elevation: 0.2,
+        elevation: 0.8,
         minimumSize: const Size(0, 40),
       ),
     ),
@@ -125,7 +126,7 @@ ThemeData buildAppTheme() {
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: AppColors.cardBackground,
+      backgroundColor: const Color(0xF7FFFFFF),
       indicatorColor: AppColors.accentGold.withAlpha(40),
       height: 62,
       labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -146,6 +147,11 @@ ThemeData buildAppTheme() {
       unselectedLabelColor: AppColors.textSecondary,
       indicatorColor: AppColors.accentGold,
       indicatorSize: TabBarIndicatorSize.label,
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: AppColors.primaryNavy,
+      foregroundColor: Colors.white,
+      elevation: 2,
     ),
     dividerColor: AppColors.border,
   );

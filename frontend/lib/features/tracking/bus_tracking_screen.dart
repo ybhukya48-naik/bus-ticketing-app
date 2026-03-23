@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../../core/services/app_session.dart';
 import '../../core/services/tracking_api_service.dart';
 
@@ -65,7 +66,23 @@ class _BusTrackingScreenState extends State<BusTrackingScreen> {
           Positioned(
             left: 12,
             top: 12,
-            child: Card(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xEFFFFFFF), Color(0xEAF2FFFF)],
+                ),
+                border: Border.all(color: const Color(0xCEDCE7FA)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x180F172A),
+                    blurRadius: 14,
+                    offset: Offset(0, 6),
+                  )
+                ],
+              ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                 child: Wrap(
@@ -96,14 +113,36 @@ class _BusTrackingScreenState extends State<BusTrackingScreen> {
             left: 12,
             right: 12,
             bottom: 16,
-            child: Card(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xF8FFFFFF), Color(0xEAF3FFFF)],
+                ),
+                border: Border.all(color: const Color(0xCEDCE7FA)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x1A0F172A),
+                    blurRadius: 16,
+                    offset: Offset(0, 8),
+                  )
+                ],
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(_route == null ? 'Bus No: ${_live.isNotEmpty ? Map<String, dynamic>.from(_live.first as Map)['bus_number'] : '--'}' : 'Bus No: ${_route!['bus_number'] ?? '--'}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    Row(
+                      children: [
+                        Icon(Icons.radar, color: AppColors.primaryNavy, size: 16),
+                        const SizedBox(width: 6),
+                        Text(_route == null ? 'Bus No: ${_live.isNotEmpty ? Map<String, dynamic>.from(_live.first as Map)['bus_number'] : '--'}' : 'Bus No: ${_route!['bus_number'] ?? '--'}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      ],
+                    ),
                     const SizedBox(height: 4),
                     Text(
                       _route == null

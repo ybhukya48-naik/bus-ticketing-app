@@ -33,12 +33,34 @@ async function createPasswordUser({ username, passwordHash, phone, email, name }
   const query = `
     INSERT INTO users (username, password_hash, phone, phone_number, email, full_name, name, auth_provider)
     VALUES ($1, $2, $3, $3, $4, $5, $5, 'password')
-    RETURNING id, phone_number, email, name, full_name, username, auth_provider
+    RETURNING id, phone_number, email, name, full_name, username, password_hash, auth_provider
   `;
   const values = [username, passwordHash, phone || null, email || null, name || null];
-  const { rows } = await db.query(query, values);
-  await ensureUserProfile(rows[0].id);
-  return rows[0];
+  try {
+    const { rows } = await db.query(query, values);
+    await ensureUserProfile(rows[0].id);
+    return rows[0];
+  } catch (err) {
+    // Handle unique constraint violations
+    if (err.code === '23505') { // Unique constraint violation
+      if (err.constraint === 'users_phone_number_key' || err.constraint === 'users_phone_key') {
+        const error = new Error('Phone number already registered');
+        error.statusCode = 409;
+        throw error;
+      }
+      if (err.constraint === 'users_email_key') {
+        const error = new Error('Email already registered');
+        error.statusCode = 409;
+        throw error;
+      }
+      if (err.constraint === 'users_username_key') {
+        const error = new Error('Username already exists');
+        error.statusCode = 409;
+        throw error;
+      }
+    }
+    throw err;
+  }
 }
 
 async function findUserByIdentifier(identifier) {

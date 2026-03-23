@@ -23,7 +23,7 @@ class AuthApiService {
   }
 
   Future<Map<String, dynamic>> login({required String identifier, required String password}) async {
-    final response = await ApiClient.dio.post('/auth/login', data: {'identifier': identifier, 'password': password});
+    final response = await ApiClient.dio.post('/auth/login-password', data: {'identifier': identifier, 'password': password});
     return Map<String, dynamic>.from(response.data as Map);
   }
 

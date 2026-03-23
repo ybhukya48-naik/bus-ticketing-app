@@ -126,7 +126,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  Text('Transitra',
+                                  Text('manabus',
                                       style: Theme.of(context)
                                           .textTheme
                                           .headlineSmall

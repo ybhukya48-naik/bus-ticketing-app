@@ -1,5 +1,6 @@
 const db = require('../config/db');
 const jwt = require('jsonwebtoken');
+const waitlistService = require('../services/waitlistService');
 
 async function adminLogin(req, res) {
   const { email, password } = req.body;
@@ -119,4 +120,130 @@ async function refundBooking(req, res, next) {
   }
 }
 
-module.exports = { adminLogin, dashboard, bookings, revenue, manageEntities, liveTracking, refundBooking };
+async function activeEmergencyAlerts(_req, res, next) {
+  try {
+    const { rows } = await db.query(
+      `
+      SELECT
+        ea.id AS alert_id,
+        ea.user_id,
+        COALESCE(u.name, u.full_name, u.username, u.email, 'Unknown User') AS user_name,
+        ea.schedule_id,
+        ea.bus_id,
+        ea.severity,
+        ea.message,
+        ea.latitude,
+        ea.longitude,
+        ea.status,
+        ea.created_at
+      FROM emergency_alerts ea
+      LEFT JOIN users u ON u.id = ea.user_id
+      WHERE ea.status = 'open'
+      ORDER BY ea.created_at DESC
+      LIMIT 100
+      `
+    );
+
+    res.json({ alerts: rows });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function waitlistOverview(_req, res, next) {
+  try {
+    const [entriesRes, summaryRes] = await Promise.all([
+      db.query(
+        `
+        SELECT
+          sw.id,
+          sw.schedule_id,
+          sw.user_id,
+          COALESCE(u.name, u.full_name, u.username, u.email, 'Unknown User') AS user_name,
+          sw.requested_seat_count,
+          sw.distance_km,
+          sw.is_free_travel,
+          sw.status,
+          sw.notified_at,
+          sw.expires_at,
+          sw.created_at
+        FROM seat_waitlist sw
+        LEFT JOIN users u ON u.id = sw.user_id
+        WHERE sw.status IN ('waiting', 'notified')
+        ORDER BY sw.created_at DESC
+        LIMIT 200
+        `
+      ),
+      db.query(
+        `
+        SELECT
+          COUNT(*) FILTER (WHERE status = 'waiting')::int AS waiting_count,
+          COUNT(*) FILTER (WHERE status = 'notified')::int AS notified_count
+        FROM seat_waitlist
+        `
+      ),
+    ]);
+
+    const summary = summaryRes.rows[0] || { waiting_count: 0, notified_count: 0 };
+    res.json({
+      summary: {
+        waitingCount: summary.waiting_count || 0,
+        notifiedCount: summary.notified_count || 0,
+      },
+      entries: entriesRes.rows,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function resolveEmergencyAlert(req, res, next) {
+  try {
+    const alertId = req.params.alertId;
+    const reason = req.body?.reason || 'resolved_by_admin';
+
+    const result = await db.query(
+      `
+      UPDATE emergency_alerts
+      SET status = 'resolved',
+          resolved_at = NOW()
+      WHERE id = $1
+        AND status <> 'resolved'
+      RETURNING id, status, resolved_at
+      `,
+      [alertId]
+    );
+
+    if (!result.rows[0]) {
+      return res.status(404).json({ message: 'Active alert not found' });
+    }
+
+    return res.json({ resolved: true, reason, alert: result.rows[0] });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+async function processWaitlist(req, res, next) {
+  try {
+    const scheduleId = req.params.scheduleId;
+    const result = await waitlistService.processWaitlistForSchedule(scheduleId);
+    return res.json({ scheduleId, ...result });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = {
+  adminLogin,
+  dashboard,
+  bookings,
+  revenue,
+  manageEntities,
+  liveTracking,
+  refundBooking,
+  activeEmergencyAlerts,
+  waitlistOverview,
+  resolveEmergencyAlert,
+  processWaitlist,
+};

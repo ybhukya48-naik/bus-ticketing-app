@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -63,6 +64,8 @@ class _AccountScreenState extends State<AccountScreen> {
           Icons.account_balance_wallet_outlined, () => context.push('/wallet')),
       _MenuItem('Parcel Bookings', 'Manage parcel shipments',
           Icons.inventory_2_outlined, () => context.push('/parcel')),
+        _MenuItem('Live Tracking', 'Track active buses in real time',
+          Icons.location_searching_outlined, () => context.push('/tracking')),
       _MenuItem(
           'Rewards & Offers',
           'Earn and redeem benefits',
@@ -72,8 +75,64 @@ class _AccountScreenState extends State<AccountScreen> {
           () => _openInfo(context, 'Saved Routes')),
       _MenuItem('Help & Support', 'Contact Transitra support',
           Icons.support_agent_outlined, () => context.push('/help')),
+      _MenuItem('Transport Intelligence', 'All 13 strategic product features',
+          Icons.auto_graph_outlined,
+          () => context.push('/transport-intelligence')),
+        _MenuItem('Admin Dashboard', 'Operations and control room',
+          Icons.admin_panel_settings_outlined, () => context.push('/admin-login')),
       _MenuItem('Settings', 'Preferences and security', Icons.settings_outlined,
           () => _openInfo(context, 'Settings')),
+    ];
+
+    final featureSpotlights = [
+      _FeatureSpotlight(
+        title: 'Journey Intelligence',
+        subtitle: 'Live assurance score, crowd prediction, and boarding priority',
+        icon: Icons.insights_outlined,
+        accent: const Color(0xFF2563EB),
+        actionLabel: 'How To Use',
+        onTap: () => _openFeatureGuide(
+          context,
+          title: 'Journey Intelligence',
+          steps: const [
+            'Search buses and open Bus Details.',
+            'Scroll to Journey Assurance.',
+            'Review assurance score, crowd level, and recommendation.',
+          ],
+        ),
+      ),
+      _FeatureSpotlight(
+        title: 'Smart Seat + Waitlist',
+        subtitle: 'Auto seat suggestions and one-tap waitlist join when seats fill up',
+        icon: Icons.event_seat_outlined,
+        accent: const Color(0xFF0F766E),
+        actionLabel: 'Open Seats',
+        onTap: () => context.push('/seat-selection'),
+      ),
+      _FeatureSpotlight(
+        title: 'Live Tracking + SOS',
+        subtitle: 'Track buses in real time and trigger emergency alert quickly',
+        icon: Icons.sos_outlined,
+        accent: const Color(0xFFB45309),
+        actionLabel: 'Track Now',
+        onTap: () => context.push('/tracking'),
+      ),
+      _FeatureSpotlight(
+        title: 'Top 13 Strong Points',
+        subtitle: 'Full transport intelligence roadmap with concept + examples',
+        icon: Icons.auto_graph_outlined,
+        accent: const Color(0xFF1E40AF),
+        actionLabel: 'Open Vision',
+        onTap: () => context.push('/transport-intelligence'),
+      ),
+      _FeatureSpotlight(
+        title: 'Admin Control Center',
+        subtitle: 'Manage operations, incidents, and bookings through admin dashboard',
+        icon: Icons.admin_panel_settings_outlined,
+        accent: const Color(0xFF7C3AED),
+        actionLabel: 'Admin Login',
+        onTap: () => context.push('/admin-login'),
+      ),
     ];
 
     return Scaffold(
@@ -120,9 +179,14 @@ class _AccountScreenState extends State<AccountScreen> {
                 ),
               ],
             ),
-          ),
+          ).animate().fadeIn(duration: 420.ms).slideY(begin: 0.08, end: 0),
           const SizedBox(height: 8),
-          _StatGrid(stats: _stats),
+          _StatGrid(stats: _stats)
+              .animate()
+              .fadeIn(delay: 80.ms, duration: 360.ms)
+              .slideY(begin: 0.08, end: 0),
+          const SizedBox(height: 8),
+          _UpdatedFeaturesSection(features: featureSpotlights),
           const SizedBox(height: 8),
           ...menuItems.map(
             (item) => Card(
@@ -212,6 +276,22 @@ class _AccountScreenState extends State<AccountScreen> {
       },
     );
   }
+
+  void _openFeatureGuide(
+    BuildContext context, {
+    required String title,
+    required List<String> steps,
+  }) {
+    context.push(
+      '/account-section',
+      extra: {
+        'title': title,
+        'subtitle': 'Feature Guide',
+        'description': 'Access path in app',
+        'items': steps,
+      },
+    );
+  }
 }
 
 class _StatGrid extends StatelessWidget {
@@ -276,4 +356,137 @@ class _MenuItem {
   final VoidCallback onTap;
 
   const _MenuItem(this.title, this.subtitle, this.icon, this.onTap);
+}
+
+class _FeatureSpotlight {
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color accent;
+  final String actionLabel;
+  final VoidCallback onTap;
+
+  const _FeatureSpotlight({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.accent,
+    required this.actionLabel,
+    required this.onTap,
+  });
+}
+
+class _UpdatedFeaturesSection extends StatelessWidget {
+  final List<_FeatureSpotlight> features;
+
+  const _UpdatedFeaturesSection({required this.features});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFEAF2FF), Color(0xFFF8FBFF)],
+        ),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFD7E5FF)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Updated Features',
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Quick access to all newly added capabilities',
+            style: Theme.of(context)
+                .textTheme
+                .bodySmall
+                ?.copyWith(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 10),
+          ...features.asMap().entries.map((entry) {
+            final index = entry.key;
+            final feature = entry.value;
+            return Container(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x100F172A),
+                    blurRadius: 10,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: feature.accent.withAlpha(30),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(feature.icon, color: feature.accent),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(feature.title,
+                            style: const TextStyle(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 3),
+                        Text(
+                          feature.subtitle,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            height: 1.3,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          height: 30,
+                          child: ElevatedButton(
+                            onPressed: feature.onTap,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: feature.accent,
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 4),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                            ),
+                            child: Text(feature.actionLabel),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+            )
+                .animate()
+                .fadeIn(delay: (index * 70 + 120).ms, duration: 300.ms)
+                .slideX(begin: 0.04, end: 0);
+          })
+        ],
+      ),
+    );
+  }
 }

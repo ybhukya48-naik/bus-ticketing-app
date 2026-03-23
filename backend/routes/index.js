@@ -12,6 +12,9 @@ const transportRoutes = require('./transportRoutes');
 const seatRoutes = require('./seatRoutes');
 const parcelRoutes = require('./parcelRoutes');
 const mobilityHubRoutes = require('./mobilityHubRoutes');
+const journeyIntelligenceRoutes = require('./journeyIntelligenceRoutes');
+const waitlistRoutes = require('./waitlistRoutes');
+const emergencyRoutes = require('./emergencyRoutes');
 const { searchBuses } = require('../controllers/busController');
 const { trackParcel } = require('../controllers/parcelController');
 const {
@@ -35,6 +38,9 @@ router.use('/seats', seatRoutes);
 router.use('/parcel', parcelRoutes);
 router.use('/parcels', parcelRoutes);
 router.use('/hub', mobilityHubRoutes);
+router.use('/journey-intelligence', journeyIntelligenceRoutes);
+router.use('/waitlist', waitlistRoutes);
+router.use('/emergency', emergencyRoutes);
 
 router.get('/search-buses', searchBuses);
 router.get('/buses', searchBuses);

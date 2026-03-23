@@ -104,9 +104,21 @@ class _HomeShellState extends State<HomeShell> {
       body: IndexedStack(index: _currentIndex, children: _pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xF2FFFFFF), Color(0xFFFFFFFF)],
+          ),
           border: Border(
             top: BorderSide(color: AppColors.border, width: 0.5),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x120F172A),
+              blurRadius: 20,
+              offset: Offset(0, -4),
+            ),
+          ],
         ),
         child: NavigationBar(
           selectedIndex: _currentIndex,

@@ -44,6 +44,68 @@ class BookingApiService {
     return Map<String, dynamic>.from(response.data as Map);
   }
 
+  Future<Map<String, dynamic>> suggestSeats({
+    required String token,
+    required String scheduleId,
+    int seatCount = 1,
+    double distanceKm = 0,
+    bool isFreeTravel = false,
+  }) async {
+    final response = await ApiClient.dio.post(
+      '/seats/suggest',
+      data: {
+        'scheduleId': scheduleId,
+        'seatCount': seatCount,
+        'distanceKm': distanceKm,
+        'isFreeTravel': isFreeTravel,
+      },
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> releaseExpiredSeatLocks({
+    required String token,
+    required String scheduleId,
+  }) async {
+    final response = await ApiClient.dio.post(
+      '/seats/release-expired/$scheduleId',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> joinWaitlist({
+    required String token,
+    required String scheduleId,
+    int requestedSeatCount = 1,
+    double distanceKm = 0,
+    bool isFreeTravel = false,
+  }) async {
+    final response = await ApiClient.dio.post(
+      '/waitlist/join',
+      data: {
+        'scheduleId': scheduleId,
+        'requestedSeatCount': requestedSeatCount,
+        'distanceKm': distanceKm,
+        'isFreeTravel': isFreeTravel,
+      },
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> processWaitlist({
+    required String token,
+    required String scheduleId,
+  }) async {
+    final response = await ApiClient.dio.post(
+      '/waitlist/$scheduleId/process',
+      options: Options(headers: {'Authorization': 'Bearer $token'}),
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
   Future<List<dynamic>> userBookings(String token) async {
     final response = await ApiClient.dio.get(
       '/bookings/user',

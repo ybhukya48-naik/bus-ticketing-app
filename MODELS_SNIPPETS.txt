@@ -1,0 +1,206 @@
+﻿const db = require('../config/db');
+
+async function createBookingWithPassengers({
+  client,
+  bookingId,
+  userId,
+  scheduleId,
+  boardingPointId,
+  droppingPointId,
+  seats,
+  passengers,
+  totalFare,
+  status,
+  fareBreakdown,
+}) {
+  const bookingQuery = `
+    INSERT INTO bookings (
+      booking_id, user_id, schedule_id, boarding_point_id, dropping_point_id,
+      seat_numbers, total_fare, status, base_fare, platform_fee, commission_amount,
+      gst_amount, tac_amount, discount_amount, operator_payout
+    )
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)
+    RETURNING *
+  `;
+
+  const bookingResult = await client.query(bookingQuery, [
+    bookingId,
+    userId,
+    scheduleId,
+    boardingPointId,
+    droppingPointId,
+    seats,
+    totalFare,
+    status,
+    fareBreakdown.baseFare,
+    fareBreakdown.platformFee,
+    fareBreakdown.commissionAmount,
+    fareBreakdown.gstAmount,
+    fareBreakdown.tacAmount,
+    fareBreakdown.discountAmount,
+    fareBreakdown.operatorPayout,
+  ]);
+
+  for (const passenger of passengers) {
+    await client.query(
+      `INSERT INTO passengers (booking_id, full_name, age, gender)
+       VALUES ($1, $2, $3, $4)`,
+      [bookingResult.rows[0].id, passenger.fullName, passenger.age, passenger.gender]
+    );
+  }
+const db = require('../config/db');
+
+async function searchBuses({ source, destination, journeyDate, minPrice, maxPrice, busType }) {
+  const query = `
+    SELECT
+      s.id AS schedule_id,
+      b.id AS bus_id,
+      b.bus_number,
+      b.bus_type,
+      o.name AS operator_name,
+      r.source_city,
+      r.destination_city,
+      r.distance_km,
+      s.departure_time,
+      s.arrival_time,
+      s.base_fare,
+      s.rating,
+      (
+        SELECT COUNT(*) FROM seats st
+        WHERE st.schedule_id = s.id AND st.is_booked = FALSE
+      )::int AS seats_available
+    FROM schedules s
+    JOIN buses b ON b.id = s.bus_id
+    JOIN operators o ON o.id = b.operator_id
+    JOIN routes r ON r.id = s.route_id
+    WHERE EXISTS (
+        SELECT 1
+        FROM (
+          SELECT r.source_city AS stop_name, s.departure_time AS stop_time
+          UNION ALL
+          SELECT bp.stop_name, bp.stop_time
+          FROM boarding_points bp
+          WHERE bp.schedule_id = s.id
+          UNION ALL
+          SELECT r.destination_city AS stop_name, s.arrival_time AS stop_time
+        ) src_points
+        JOIN (
+          SELECT r.source_city AS stop_name, s.departure_time AS stop_time
+          UNION ALL
+          SELECT bp.stop_name, bp.stop_time
+          FROM boarding_points bp
+          WHERE bp.schedule_id = s.id
+          UNION ALL
+          SELECT r.destination_city AS stop_name, s.arrival_time AS stop_time
+        ) dst_points
+          ON src_points.stop_time < dst_points.stop_time
+        WHERE src_points.stop_name ILIKE ('%' || $1 || '%')
+          AND dst_points.stop_name ILIKE ('%' || $2 || '%')
+      )
+      AND DATE(s.departure_time) = $3
+const db = require('../config/db');
+
+async function storeOtp({ phoneNumber, otpCode, expiresAt }) {
+  const query = `
+    INSERT INTO otp_verifications (phone_number, otp_code, expires_at)
+    VALUES ($1, $2, $3)
+  `;
+  await db.query(query, [phoneNumber, otpCode, expiresAt]);
+}
+
+async function fetchLatestActiveOtp(phoneNumber) {
+  const query = `
+    SELECT id, otp_code, expires_at, is_used
+    FROM otp_verifications
+    WHERE phone_number = $1
+    ORDER BY created_at DESC
+    LIMIT 1
+  `;
+  const { rows } = await db.query(query, [phoneNumber]);
+  return rows[0] || null;
+}
+
+async function markOtpUsed(id) {
+  await db.query('UPDATE otp_verifications SET is_used = TRUE WHERE id = $1', [id]);
+}
+
+module.exports = { storeOtp, fetchLatestActiveOtp, markOtpUsed };
+const db = require('../config/db');
+
+async function createUser({ phone, email, name }) {
+  const query = `
+    INSERT INTO users (phone, phone_number, email, full_name, name, auth_provider)
+    VALUES ($1, $1, $2, $3, $3, 'phone_otp')
+    ON CONFLICT (phone_number) DO UPDATE
+    SET email = EXCLUDED.email,
+        full_name = EXCLUDED.full_name,
+        name = EXCLUDED.name,
+        auth_provider = 'phone_otp',
+        updated_at = NOW()
+    RETURNING id, phone_number, email, name, full_name, username, auth_provider
+  `;
+  const { rows } = await db.query(query, [phone, email || null, name || null]);
+  await ensureUserProfile(rows[0].id);
+  return rows[0];
+}
+
+async function findUserByPhone(phone) {
+  const { rows } = await db.query(
+    `SELECT id, phone, phone_number, email, full_name, name, username, password_hash,
+            google_sub, google_id, auth_provider
+     FROM users
+     WHERE phone_number = $1 OR phone = $1
+     LIMIT 1`,
+    [phone]
+  );
+  return rows[0] || null;
+}
+
+async function createPasswordUser({ username, passwordHash, phone, email, name }) {
+  const query = `
+    INSERT INTO users (username, password_hash, phone, phone_number, email, full_name, name, auth_provider)
+    VALUES ($1, $2, $3, $3, $4, $5, $5, 'password')
+    RETURNING id, phone_number, email, name, full_name, username, auth_provider
+  `;
+  const values = [username, passwordHash, phone || null, email || null, name || null];
+  const { rows } = await db.query(query, values);
+  await ensureUserProfile(rows[0].id);
+  return rows[0];
+}
+
+async function findUserByIdentifier(identifier) {
+  const query = `
+    SELECT id, phone, phone_number, email, full_name, name, username, password_hash,
+           google_sub, google_id, auth_provider
+    FROM users
+    WHERE lower(username) = lower($1)
+       OR phone_number = $1
+const db = require('../config/db');
+
+async function getOrCreateWallet(userId) {
+  const existing = await db.query('SELECT * FROM wallets WHERE user_id = $1 LIMIT 1', [userId]);
+  if (existing.rows.length > 0) {
+    return existing.rows[0];
+  }
+
+  const created = await db.query(
+    'INSERT INTO wallets (user_id, balance, promotional_balance, redeemable_balance) VALUES ($1, 0, 0, 0) RETURNING *',
+    [userId]
+  );
+
+  return created.rows[0];
+}
+
+async function getWalletHistory(userId) {
+  const query = `
+    SELECT wt.id, wt.transaction_type, wt.amount, wt.description, wt.created_at
+    FROM wallet_transactions wt
+    JOIN wallets w ON w.id = wt.wallet_id
+    WHERE w.user_id = $1
+    ORDER BY wt.created_at DESC
+  `;
+  const { rows } = await db.query(query, [userId]);
+  return rows;
+}
+
+module.exports = { getOrCreateWallet, getWalletHistory };

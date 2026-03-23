@@ -48,6 +48,40 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 14),
               children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF071A52), Color(0xFF0A4BAF)],
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1E0F172A),
+                        blurRadius: 14,
+                        offset: Offset(0, 6),
+                      )
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_awesome, color: Colors.white),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Premium Trip Overview',
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+                        ),
+                      )
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Card(
                   child: Padding(
                     padding: const EdgeInsets.all(10),
@@ -213,9 +247,20 @@ class _BusDetailsScreenState extends State<BusDetailsScreen> {
               ],
             ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(10),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF071A52), Color(0xFF0A4BAF)],
+            ),
+          ),
           child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.transparent,
+                shadowColor: Colors.transparent,
+                minimumSize: const Size.fromHeight(46),
+              ),
               onPressed: () => context.push('/seat-selection'),
               child: const Text('Select Seats')),
         ),

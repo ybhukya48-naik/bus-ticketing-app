@@ -100,4 +100,22 @@ class BusApiService {
       return _local.searchableStops();
     }
   }
+
+  Future<Map<String, dynamic>> journeyIntelligence(
+    String scheduleId, {
+    int seatCount = 1,
+    double? distanceKm,
+    bool isFreeTravel = false,
+  }) async {
+    final response = await ApiClient.dio.get(
+      '/journey-intelligence/$scheduleId',
+      queryParameters: {
+        'seatCount': seatCount,
+        if (distanceKm != null) 'distanceKm': distanceKm,
+        'isFreeTravel': isFreeTravel,
+      },
+    );
+
+    return Map<String, dynamic>.from(response.data as Map);
+  }
 }

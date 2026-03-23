@@ -8,9 +8,22 @@ const {
 } = require('../models/bookingModel');
 const { calculateFareBreakdown } = require('./pricingService');
 const { generateTicketForBooking } = require('./ticketService');
+const { suggestSeats } = require('./seatService');
 
-async function createBooking({ userId, scheduleId, boardingPointId, droppingPointId, seats, passengers, totalFare }) {
-  if (!Array.isArray(seats) || seats.length === 0) {
+async function createBooking({ userId, scheduleId, boardingPointId, droppingPointId, seats, passengers, totalFare, autoAllocate, distanceKm, isFreeTravel }) {
+  let selectedSeats = Array.isArray(seats) ? [...seats] : [];
+  if (selectedSeats.length === 0 && autoAllocate) {
+    const seatCount = Array.isArray(passengers) && passengers.length > 0 ? passengers.length : 1;
+    const suggested = await suggestSeats({
+      scheduleId,
+      seatCount,
+      distanceKm,
+      isFreeTravel,
+    });
+    selectedSeats = suggested.recommendedSeats;
+  }
+
+  if (selectedSeats.length === 0) {
     const error = new Error('At least one seat must be selected');
     error.statusCode = 400;
     throw error;
@@ -27,8 +40,8 @@ async function createBooking({ userId, scheduleId, boardingPointId, droppingPoin
       FOR UPDATE
     `;
 
-    const seatResult = await client.query(seatQuery, [scheduleId, seats]);
-    if (seatResult.rows.length !== seats.length) {
+    const seatResult = await client.query(seatQuery, [scheduleId, selectedSeats]);
+    if (seatResult.rows.length !== selectedSeats.length) {
       throw Object.assign(new Error('Some seats are invalid'), { statusCode: 400 });
     }
 
@@ -66,7 +79,7 @@ async function createBooking({ userId, scheduleId, boardingPointId, droppingPoin
         AND seat_number = ANY($2::text[])
         AND is_booked = FALSE
       `,
-      [scheduleId, seats, userId]
+      [scheduleId, selectedSeats, userId]
     );
 
     const fareRes = await client.query(
@@ -83,7 +96,7 @@ async function createBooking({ userId, scheduleId, boardingPointId, droppingPoin
 
     const scheduleInfo = fareRes.rows[0];
     const computedFare = calculateFareBreakdown({
-      seatCount: seats.length,
+      seatCount: selectedSeats.length,
       seatFare: Number(scheduleInfo ? scheduleInfo.base_fare : 0),
       isTgsrtc: scheduleInfo && String(scheduleInfo.operator_name).toUpperCase().includes('TGSRTC'),
     });
@@ -95,7 +108,7 @@ async function createBooking({ userId, scheduleId, boardingPointId, droppingPoin
       scheduleId,
       boardingPointId,
       droppingPointId,
-      seats,
+      seats: selectedSeats,
       passengers,
       totalFare: totalFare || computedFare.totalFare,
       status: 'payment_pending',

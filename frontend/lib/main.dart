@@ -15,6 +15,8 @@ import 'providers/wallet_provider.dart';
 import 'services/api_service.dart';
 import 'features/account/account_screen.dart';
 import 'features/account/account_section_screen.dart';
+import 'features/admin/admin_dashboard_screen.dart';
+import 'features/admin/admin_login_screen.dart';
 import 'features/auth/login_screen.dart';
 import 'features/boarding/boarding_point_selection_screen.dart';
 import 'features/bookings/bookings_screen.dart';
@@ -24,6 +26,7 @@ import 'features/city_search/city_search_screen.dart';
 import 'features/confirmation/booking_confirmation_screen.dart';
 import 'features/help/help_screen.dart';
 import 'features/home/home_shell.dart';
+import 'features/intelligence/transport_intelligence_screen.dart';
 import 'features/parcel/parcel_screen.dart';
 import 'features/passenger/passenger_details_screen.dart';
 import 'features/payment/payment_screen.dart';
@@ -51,20 +54,21 @@ class BussApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = ApiService();
 
-    final pageBuilder = (GoRouterState state, Widget child) =>
-        CustomTransitionPage<void>(
-          key: state.pageKey,
-          child: child,
-          transitionsBuilder: (context, animation, secondaryAnimation, c) {
-            final offsetTween =
-                Tween<Offset>(begin: const Offset(0.05, 0), end: Offset.zero);
-            return FadeTransition(
-              opacity: animation,
-              child: SlideTransition(
-                  position: animation.drive(offsetTween), child: c),
-            );
-          },
-        );
+    CustomTransitionPage<void> pageBuilder(GoRouterState state, Widget child) {
+      return CustomTransitionPage<void>(
+        key: state.pageKey,
+        child: child,
+        transitionsBuilder: (context, animation, secondaryAnimation, c) {
+          final offsetTween =
+              Tween<Offset>(begin: const Offset(0.05, 0), end: Offset.zero);
+          return FadeTransition(
+            opacity: animation,
+            child:
+                SlideTransition(position: animation.drive(offsetTween), child: c),
+          );
+        },
+      );
+    }
 
     final router = GoRouter(
       initialLocation: '/splash',
@@ -138,9 +142,21 @@ class BussApp extends StatelessWidget {
             path: '/help',
             pageBuilder: (_, state) => pageBuilder(state, const HelpScreen())),
         GoRoute(
+          path: '/transport-intelligence',
+          pageBuilder: (_, state) =>
+            pageBuilder(state, const TransportIntelligenceScreen())),
+        GoRoute(
             path: '/account',
             pageBuilder: (_, state) =>
                 pageBuilder(state, const AccountScreen())),
+        GoRoute(
+          path: '/admin-login',
+          pageBuilder: (_, state) =>
+            pageBuilder(state, const AdminLoginScreen())),
+        GoRoute(
+          path: '/admin-dashboard',
+          pageBuilder: (_, state) =>
+            pageBuilder(state, const AdminDashboardScreen())),
         GoRoute(
           path: '/account-section',
           pageBuilder: (_, state) {
@@ -180,7 +196,7 @@ class BussApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => TrackingProvider(api)),
       ],
       child: MaterialApp.router(
-        title: 'Transitra',
+        title: 'manabus',
         debugShowCheckedModeBanner: false,
         theme: buildAppTheme(),
         routerConfig: router,
